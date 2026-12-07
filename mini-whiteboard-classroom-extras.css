@@ -1,0 +1,154 @@
+.mw-launch-timer{display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin:18px 0;padding:18px 22px;border:1px solid #c6b6e8;background:#f1ebfb;border-radius:16px}.mw-launch-timer label{display:grid;gap:8px;font-size:18px;font-weight:750;color:#453468}.mw-launch-timer select{min-width:190px;min-height:48px;font-size:17px;background:white}.mw-launch-timer p{flex:1;min-width:210px;margin:0;font-size:15px;line-height:1.6;color:#66527f}
+.mw-answer-clock{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px;margin:16px 0;padding:18px 22px;border-radius:16px;border:1px solid #b5d8d0;background:#eaf6f2;color:#23594d}.mw-answer-clock[hidden]{display:none!important}.mw-answer-clock strong{font-size:24px;font-variant-numeric:tabular-nums}.mw-answer-clock>span{font-size:15px;line-height:1.5;flex:1;min-width:180px}.mw-answer-clock[data-expired=true]{border-color:#e4bd82;background:#fff3df;color:#79511b}.mw-live-timer-actions{display:flex;gap:10px;flex-wrap:wrap}.mw-live-timer-actions button{background:white;color:#28594e;border-color:#acd0c4;font-size:15px;min-height:44px}
+.mw-times-game{max-width:940px;margin:24px auto;padding:28px;background:#fff;border:2px solid #d8c9f4;border-radius:24px;box-shadow:0 7px 0 #c7b5e12b;color:#30284d;scroll-margin-top:24px}.mw-times-game[hidden]{display:none!important}.mw-times-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}.mw-times-heading h2{font-size:26px;margin:0 0 9px}.mw-times-heading p{font-size:16px;line-height:1.6;color:#67577d;margin:0 0 18px}.mw-practice-stars{white-space:nowrap;color:#755211;background:#fff2c8;border-radius:13px;padding:10px 16px;font-size:24px}.mw-times-scene{position:relative;height:180px;overflow:hidden;border-radius:18px;background:radial-gradient(ellipse at 30% 85%,#665ba6,#252c61);margin-bottom:22px}.mw-times-scene:after{content:'';position:absolute;inset:85% -10% -50%;border-radius:50%;background:#a8c7df}.mw-space-star{position:absolute;font-size:25px;color:#ffdf83}.mw-space-rocket{position:absolute;left:8%;top:38%;font-size:54px;z-index:1;transition:left .6s ease}.mw-space-planet{position:absolute;right:6%;top:10%;font-size:54px}.mw-times-game>label{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:16px;color:#5c4d75}.mw-times-game select{font-size:16px;min-height:44px;max-width:100%;background:#f5f1fd}.mw-times-game h3{font-size:clamp(30px,6vw,46px);text-align:center;margin:24px 0;color:#3c3062}.mw-times-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.mw-times-choices button{min-height:70px;font-size:30px;font-weight:800;background:#f1eafb;color:#4c3680;border:2px solid #cbb8ec;border-radius:17px}.mw-times-choices button:hover:not(:disabled){background:#e3d6f9;transform:translateY(-2px)}.mw-times-choices button:focus-visible,.mw-times-game button:focus-visible,.mw-times-game select:focus-visible{outline:3px solid #287f96;outline-offset:4px}.mw-times-choices button:disabled{opacity:.6}.mw-practice-status{min-height:28px;margin:20px 0 14px;text-align:center;font-size:18px;font-weight:650;line-height:1.5;color:#4d6c53}#mwPracticeNext{display:block;margin:14px auto 20px;min-height:48px;background:#5145a5;color:white;font-size:18px}#mwPracticeNext[hidden]{display:none}.mw-times-game>small{display:block;text-align:center;font-size:13px;line-height:1.6;color:#776586}
+body.mw-five-step-teacher #mwStepPanel2 #mwSolveQuestion{display:block!important;min-height:85px;white-space:pre-wrap}#mwSolveQuestion img{display:block;max-height:380px;max-width:100%;object-fit:contain;margin:16px auto}#mwSolveQuestion .mw-solve-part-title{margin:18px 0 8px;font-size:18px}
+@media(max-width:650px){.mw-launch-timer{padding:16px;gap:12px}.mw-launch-timer label,.mw-launch-timer select{width:100%}.mw-answer-clock{padding:15px}.mw-answer-clock strong{font-size:21px}.mw-times-game{padding:18px;margin-top:20px}.mw-times-heading h2{font-size:23px}.mw-times-heading{gap:9px}.mw-practice-stars{padding:8px 10px;font-size:20px}.mw-times-scene{height:145px}.mw-times-choices{gap:10px}.mw-times-choices button{min-height:64px;font-size:25px}.mw-times-heading p{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.mw-space-rocket,.mw-times-choices button{transition:none;transform:none!important}.mw-times-game{scroll-behavior:auto}}
+.mw-pupil-result{--result-ink:#325b7b;--result-wash:#edf5ff;--result-border:#9dbcd4;display:flex;align-items:center;gap:26px;padding:32px;margin:18px 0 26px;border:3px solid var(--result-border);border-radius:25px;background:var(--result-wash);color:var(--result-ink);scroll-margin-top:20px;box-shadow:0 7px 0 #30234c0a}.mw-pupil-result[hidden]{display:none!important}.mw-pupil-result[data-result=correct]{--result-ink:#185b3e;--result-wash:#e5f7eb;--result-border:#65ae81}.mw-pupil-result[data-result=incorrect]{--result-ink:#873e28;--result-wash:#fff0e6;--result-border:#da9974}.mw-pupil-result[data-result=partial]{--result-ink:#745116;--result-wash:#fff6d9;--result-border:#d3b363}.mw-result-symbol{font-size:76px;font-weight:850;line-height:1;display:grid;place-items:center;flex:0 0 110px;height:110px;background:#ffffffb0;border:2px solid var(--result-border);border-radius:50%}.mw-result-copy{min-width:0;flex:1}.mw-pupil-result .mw-result-eyebrow{font-size:13px;font-weight:800;letter-spacing:.07em;margin:0 0 8px}.mw-pupil-result h2{font-size:clamp(29px,4.5vw,48px);line-height:1.15;margin:0 0 12px;color:var(--result-ink);letter-spacing:-.6px}.mw-pupil-result p{font-size:19px;line-height:1.55;margin:0}.mw-pupil-result .mw-result-answer{font-size:21px;font-weight:750;margin-top:18px;padding-top:14px;border-top:1px solid var(--result-border);overflow-wrap:anywhere}.mw-result-parts{list-style:none;display:flex;flex-wrap:wrap;gap:10px;padding:0;margin:16px 0}.mw-result-parts li{font-size:17px;font-weight:750;background:#ffffffb0;padding:10px 15px;border-radius:10px}.mw-result-parts li[data-correct=true]{color:#185b3e}.mw-result-parts li[data-correct=false]{color:#873e28}
+@media(max-width:650px){.mw-pupil-result{padding:23px 18px;gap:15px;align-items:flex-start;border-radius:20px}.mw-result-symbol{flex-basis:60px;height:60px;font-size:42px}.mw-pupil-result h2{font-size:30px}.mw-pupil-result p{font-size:16px}.mw-pupil-result .mw-result-eyebrow{font-size:11px;line-height:1.5}.mw-pupil-result .mw-result-answer{font-size:18px}.mw-result-parts{display:grid;gap:8px}.mw-result-parts li{font-size:15px}}
+/* The pupil clock stays in the viewport while the working sheet scrolls. */
+body.mw-pupil #mwAnswerClock{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:1200;display:grid;gap:5px;width:210px;max-width:calc(100vw - 32px);margin:0;padding:13px 17px;border:2px solid #8fbfb0;box-shadow:0 5px 22px #173f3929;border-radius:16px;pointer-events:none}body.mw-pupil #mwAnswerClock strong{font-size:22px;line-height:1.25;white-space:nowrap}body.mw-pupil #mwAnswerClock>span{min-width:0;font-size:13px;line-height:1.4}body.mw-pupil #mwAnswerClock[data-expired=true]{border-color:#d2a05c}body.mw-pupil #studentView{padding-bottom:130px!important}body.mw-pupil #mwPupilDock{bottom:115px}
+@media(max-width:650px){body.mw-pupil #mwAnswerClock{width:190px;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));padding:11px 14px}body.mw-pupil #mwAnswerClock strong{font-size:20px}}
+
+.mw-projector-launch-help{margin:14px 0 0;font-size:14px;line-height:1.6;color:#66527f}
+
+/* A single responsive classroom screen per lesson phase. */
+.mw-join-lobby{min-height:75vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px;padding:clamp(16px,5vw,64px);background:#f1eefb;border-radius:26px;color:#372763}
+.mw-join-lobby h1{font-size:clamp(28px,5vw,70px);margin:0}.mw-join-lobby strong{font-size:clamp(76px,18vw,230px);font-variant-numeric:tabular-nums;letter-spacing:.12em;line-height:1.1;color:#5145a5}.mw-join-lobby p{font-size:clamp(17px,2.4vw,32px);margin:0;overflow-wrap:anywhere}
+body.mw-pupil #studentView{max-width:none;width:100%;padding:8px 16px 28px!important}body.mw-pupil #studentView>.notice,body.mw-pupil #mwPupilDock,body.mw-pupil .mw-pupil-steps,body.mw-pupil #mwLearningStatus,body.mw-pupil .mw-work-heading,body.mw-pupil .studentBoard>small{display:none!important}
+body.mw-pupil .top{padding:6px 16px}body.mw-pupil #studentActivity>.hero{margin:2px 0!important}body.mw-pupil #studentTitle{font-size:19px}body.mw-pupil #mwPupilCompactStatus{padding:5px 10px;margin:4px 0}
+body.mw-pupil #studentQuestion{padding:10px 16px;margin:5px 0!important}body.mw-pupil #studentQuestion img{max-height:22dvh;margin:4px auto}body.mw-pupil #mwEnlargeQuestion{margin:0 0 3px;min-height:32px;padding:4px 9px}
+body.mw-pupil #studentView .studentWork{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(230px,1fr);gap:10px;align-items:start}body.mw-pupil #studentView .studentWork:has(.studentBoard[hidden]){grid-template-columns:1fr}body.mw-pupil #mwPupilAnswer{margin:0;padding:12px 16px;min-width:0}body.mw-pupil #mwPupilAnswer h2{font-size:18px;margin:4px 0 10px!important}body.mw-pupil #submitAnswer{min-height:44px;margin:8px 0!important;font-size:17px}body.mw-pupil #studentView .boardbar{padding:5px 8px;position:relative;top:0}body.mw-pupil #studentView .boardbar button:not(.colButton){min-height:34px;padding:4px 8px;font-size:13px}body.mw-pupil #ccZoomViewport{max-height:max(160px,calc(100dvh - 320px));overflow:auto;overscroll-behavior:contain}
+body.mw-pupil #mwAnswerClock{position:sticky;top:0;right:auto;bottom:auto;width:auto;max-width:none;display:flex;align-items:center;gap:10px;padding:6px 12px;margin:4px 0;border-width:1px;box-shadow:none}body.mw-pupil #mwAnswerClock strong{font-size:17px}body.mw-pupil #mwAnswerClock[hidden]{display:none!important}
+body.mw-pupil[data-classroom-phase=lobby] .studentWork,body.mw-pupil[data-classroom-phase=practice] .studentWork,body.mw-pupil[data-classroom-phase=teach] .studentWork,body.mw-pupil[data-classroom-phase=reveal] .studentWork{display:none!important}
+body.mw-pupil:is([data-classroom-phase=practice],[data-classroom-phase=teach],[data-classroom-phase=reveal]) #studentQuestion,body.mw-pupil:is([data-classroom-phase=practice],[data-classroom-phase=teach],[data-classroom-phase=reveal],[data-classroom-phase=lobby]) #mwEnlargeQuestion{display:none!important}
+body.mw-pupil[data-classroom-phase=practice] .studentWork:has(#mwTimesGame){display:block!important}body.mw-pupil[data-classroom-phase=practice] .studentWork>.studentBoard,body.mw-pupil[data-classroom-phase=practice] #mwPupilAnswer{display:none!important}
+#mwSharedSolution{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);gap:12px;align-items:start;background:#fff;padding:12px;border:1px solid #ddd6ef;border-radius:16px}#mwSharedSolution[hidden]{display:none!important}#mwSharedSolution canvas{width:100%;max-height:65dvh;object-fit:contain;border:1px solid #ddd6ef;border-radius:12px}#mwSharedQuestion img{max-width:100%;max-height:35dvh;object-fit:contain}#mwSharedQuestion{min-width:0;overflow-wrap:anywhere}
+.mw-display .mw-teaching-projection>.mw-public-answer{display:block!important}.mw-display .mw-teaching-projection>.mw-projected-part-b{display:block!important}.mw-display .mw-teaching-projection>.mw-projected-board canvas{max-height:54dvh}
+@media(max-width:720px){body.mw-pupil #studentView .studentWork{grid-template-columns:1fr;gap:7px}body.mw-pupil #ccZoomViewport{max-height:34dvh}#mwSharedSolution{grid-template-columns:1fr}#mwSharedSolution canvas{max-height:48dvh}}
+
+.mw-display .mw-teaching-projection[data-released=true]>#mwProjectedResults,.mw-display .mw-teaching-projection[data-released=true]>#mwPodium:not([hidden]){display:block!important;grid-column:1/-1}
+
+.mw-waiting-game-sign{display:block;margin:0 0 20px;padding:15px 18px;text-align:center;font-size:clamp(19px,4.2vw,26px);line-height:1.35;font-weight:850;border-radius:14px;background:#5145a5;color:#fff;box-shadow:0 3px 0 #362a77;overflow-wrap:anywhere}
+
+/* Keep the workspace compact, but never clip essential learning controls. */
+html:has(body.mw-pupil[data-active-question=true]){height:auto!important;min-height:100%;overflow-y:auto!important;overflow-x:hidden!important}
+body.mw-pupil[data-active-question=true]{height:auto!important;min-height:100dvh;overflow:visible!important}
+body.mw-pupil[data-active-question=true] #studentView{padding:4px 8px 20px!important;overflow:visible!important;box-sizing:border-box}
+body.mw-pupil[data-active-question=true] #studentActivity{width:100%;margin:0;transform-origin:top center}
+body.mw-pupil[data-active-question=true] #studentActivity>.hero{margin:0!important;gap:4px}
+body.mw-pupil[data-active-question=true] #studentActivity>.hero #studentTimer,body.mw-pupil[data-active-question=true] #studentActivity>.hero #pupilIdentity{display:none!important}
+body.mw-pupil[data-active-question=true] #studentQuestion{padding:6px 10px!important;margin:3px 0!important}
+body.mw-pupil[data-active-question=true] #studentQuestion>p{font-size:clamp(15px,2.8vw,26px);line-height:1.2;margin:0}
+body.mw-pupil[data-active-question=true] #studentQuestion img{max-height:23dvh;width:auto;max-width:100%;object-fit:contain}
+body.mw-pupil[data-active-question=true] #mwPupilAnswer{padding:8px 10px!important}
+body.mw-pupil[data-active-question=true] #mwPupilAnswer h2,body.mw-pupil[data-active-question=true] #mwPupilAnswer .eyebrow{display:none}
+body.mw-pupil[data-active-question=true] #studentAnswerUI.answerChoices label{min-height:42px!important;padding:6px 9px!important;font-size:clamp(15px,2.6vw,19px)!important}
+body.mw-pupil[data-active-question=true] #studentAnswerUI input[type=text],body.mw-pupil[data-active-question=true] #studentFinal{min-height:40px;font-size:17px;padding:6px 9px}
+body.mw-pupil[data-active-question=true] #submitAnswer{margin:6px 0!important;min-height:42px}
+body.mw-pupil[data-active-question=true] #answerFeedback{padding:3px 8px;font-size:12px;margin:0}
+body.mw-pupil[data-active-question=true] #ccZoomViewport{max-height:32dvh!important}
+body.mw-pupil[data-active-question=true] #mwAnswerClock{position:static;padding:4px 9px;margin:3px 0}
+body.mw-pupil[data-active-question=true] #mwAnswerClockHelp{display:none}
+body.mw-pupil[data-active-question=true] #mwPupilResult{padding:10px 14px;margin:4px 0;gap:10px}
+body.mw-pupil[data-active-question=true] #mwSharedSolution{max-height:51dvh;display:block;overflow:hidden;padding:5px}
+body.mw-pupil[data-active-question=true] #mwSharedSolution[hidden]{display:none!important}
+body.mw-pupil[data-active-question=true] #mwSharedSolutionCanvas{height:auto;max-height:48dvh;display:block;width:auto;max-width:100%;margin:auto}
+body.mw-pupil[data-active-question=true] #mwSharedQuestion{display:none}
+body.mw-pupil[data-active-question=true] #mwTimesGame{margin:4px auto;padding:12px}
+body.mw-pupil[data-active-question=true] .mw-times-scene{height:clamp(65px,15dvh,160px)}
+body.mw-pupil[data-active-question=true] .mw-waiting-game-sign{margin-bottom:7px;padding:7px;font-size:18px}
+body.mw-pupil[data-active-question=true] .mw-times-heading h2{font-size:20px}
+body.mw-pupil[data-active-question=true] #mwPracticePrompt{margin:5px 0}
+body.mw-pupil[data-active-question=true] .mw-practice-status{margin:5px 0}
+body.mw-pupil[data-active-question=true] .mw-times-choices button{min-height:42px;padding:6px}
+body.mw-pupil[data-active-question=true] #mwEnlargeQuestion{min-height:28px;padding:2px 8px;font-size:12px}
+body.mw-pupil[data-active-question=true] #mwPupilCompactStatus{font-size:12px;padding:3px 7px;margin:2px 0}
+body.mw-pupil[data-active-question=true] #studentView .boardbar{gap:4px;padding:4px!important}
+body.mw-pupil[data-active-question=true] #studentView .boardbar button:not(.colButton){min-height:30px;padding:3px 6px}
+@media(max-width:720px){body.mw-pupil[data-active-question=true] #ccZoomViewport{max-height:25dvh!important}body.mw-pupil[data-active-question=true] #studentQuestion img{max-height:19dvh}body.mw-pupil[data-active-question=true] #studentActivity>.hero #studentTitle{font-size:16px}body.mw-pupil[data-active-question=true] #studentView .studentWork{gap:4px}}
+/* Keep the teaching question and annotation canvas aligned with pupil/projector. */
+#mwSolutionCanvas,#mwProjectedSolution,#mwSharedSolutionCanvas{aspect-ratio:5/3;object-fit:contain;background:white!important}
+#mwSolutionPanel #mwSolveQuestion{display:none!important}
+body.mw-display #projectionStage.mw-teaching-projection:not(.mw-show-all-answers){display:flex!important;flex-direction:column;min-height:0!important;gap:5px}
+body.mw-display #projectionStage.mw-teaching-projection:not(.mw-show-all-answers)>h1,body.mw-display #projectionStage.mw-teaching-projection:not(.mw-show-all-answers)>p:not(.mw-projected-progress),body.mw-display #projectionStage.mw-teaching-projection:not(.mw-show-all-answers)>.projectimage,body.mw-display #projectionStage.mw-teaching-projection:not(.mw-show-all-answers)>.mw-projected-part-b{display:none!important}
+body.mw-display #projectionStage.mw-teaching-projection:not(.mw-show-all-answers)>.mw-projected-board{margin:0!important}
+body.mw-display #projectionStage.mw-teaching-projection:not(.mw-show-all-answers) #mwProjectedSolution{max-height:65dvh!important;width:auto;max-width:100%;margin:auto}
+
+body.mw-five-step-teacher #mwStepPanel2 #mwSolveQuestion{display:none!important}
+body.mw-display #projectionStage:not(.mw-teaching-projection):not(.mw-show-all-answers) .mw-projected-board{display:none!important}
+body.mw-display #projectionStage:not(.mw-teaching-projection):not(.mw-show-all-answers) .projectimage{max-height:48dvh!important;max-width:100%;object-fit:contain}
+body.mw-display #projectionStage:not(.mw-teaching-projection):not(.mw-show-all-answers){min-height:0!important;padding:14px}
+
+/* Matching, full-width 50/50 teaching canvas with a toolbar on both displays. */
+body.mw-five-step-teacher[data-lesson-step="2"] #teacherView{max-width:none}
+body.mw-five-step-teacher #mwStepPanel2 .mw-teach-live-grid{display:flex!important;flex-direction:column;align-items:stretch;gap:20px}
+body.mw-five-step-teacher #mwStepPanel2 .mw-teach-live-grid>*{grid-area:auto!important;width:100%;min-width:0;box-sizing:border-box}
+body.mw-five-step-teacher #mwStepPanel2 #mwSolutionPanel{width:100%;padding:12px}
+#mwSolutionPanel .mw-solution-head{margin-bottom:8px}
+#mwSolutionPanel .mw-mirror-tools,.mw-projected-board .mw-mirror-tools{padding:7px 10px;gap:7px;flex-wrap:wrap}
+#mwSolutionPanel .mw-mirror-tools button,.mw-projected-board .mw-mirror-tools button{min-height:36px;padding:7px 12px;font-size:14px}
+#mwSolutionCanvas,#mwProjectedSolution{width:100%!important;max-width:none!important;object-fit:fill!important;display:block;touch-action:none;cursor:crosshair}
+#mwSolutionCanvas{height:auto;aspect-ratio:5/3;max-height:65dvh}
+body.mw-display #projectionStage.mw-teaching-projection:not(.mw-show-all-answers){width:100%!important;max-width:none!important;height:100%!important;min-height:0!important;padding:10px!important;gap:6px!important;overflow:hidden}
+body.mw-display #projectionStage.mw-teaching-projection:not(.mw-show-all-answers)>:not(.mw-projected-board):not(#mwProjectedProgress):not(#mwProjectedTimer){display:none!important}
+body.mw-display #projectionStage.mw-teaching-projection:not(.mw-show-all-answers) #mwProjectedProgress{font-size:15px!important;line-height:1.2;margin:0!important}
+body.mw-display #projectionStage.mw-teaching-projection:not(.mw-show-all-answers)>.mw-projected-board{display:flex!important;flex:1 1 0;flex-direction:column;width:100%;min-width:0;min-height:0}
+body.mw-display #projectionStage.mw-teaching-projection:not(.mw-show-all-answers) #mwProjectedSolution{flex:1 1 0;height:0;max-height:none!important;min-height:0;border-radius:0 0 12px 12px;aspect-ratio:auto}
+body.mw-display #projectorView:has(#projectionStage.mw-teaching-projection:not(.mw-show-all-answers)){display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+body.mw-display #projectorView:has(#projectionStage.mw-teaching-projection:not(.mw-show-all-answers)) #mwDisplayTools{flex-shrink:0}
+body.mw-display #projectorView .projector:has(#projectionStage.mw-teaching-projection:not(.mw-show-all-answers)){padding:8px!important;min-height:0!important;flex:1 1 0;height:0}
+@media(max-width:700px){#mwSolutionCanvas{height:auto;aspect-ratio:5/3}body.mw-display #projectorView:has(#projectionStage.mw-teaching-projection:not(.mw-show-all-answers)){height:auto;overflow:visible}body.mw-display #projectorView .projector:has(#projectionStage.mw-teaching-projection:not(.mw-show-all-answers)){height:auto}body.mw-display #projectionStage.mw-teaching-projection:not(.mw-show-all-answers) #mwProjectedSolution{flex:none;height:auto;min-height:0;aspect-ratio:5/3}}
+
+/* Phone/tablet: normal document scrolling, even with an on-screen keyboard.
+   The whiteboard retains its own drawing/scroll mode without trapping page navigation. */
+#mwMobileGoAnswer{display:none}
+body.mw-pupil #studentView,body.mw-pupil #studentActivity,body.mw-pupil #studentView .studentWork,body.mw-pupil #studentView .studentWork>*{min-width:0;max-width:100%;box-sizing:border-box}
+body.mw-pupil #studentActivity{overflow:visible!important;zoom:1!important}
+body.mw-pupil #mwPupilAnswer{scroll-margin-top:54px;overflow-wrap:anywhere}
+body.mw-pupil #studentAnswerUI,body.mw-pupil #studentAnswerUI>*{min-width:0;max-width:100%}
+body.mw-pupil #studentQuestion{overflow-wrap:anywhere}
+body.mw-pupil #studentQuestion.mw-question-expanded img{max-height:none!important;height:auto;width:auto;max-width:100%}
+@media(max-width:849px){
+ body.mw-pupil #studentView{padding:8px 10px max(24px,env(safe-area-inset-bottom))!important}
+ body.mw-pupil[data-active-question=true] #studentView .studentWork{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+ body.mw-pupil[data-active-question=true] #studentActivity>.hero{margin:4px 0!important}
+ body.mw-pupil .top{padding:8px 10px!important;gap:5px}
+ body.mw-pupil .topright{min-width:0;flex-wrap:wrap;gap:5px;justify-content:flex-end}
+ body.mw-pupil .topright>*{max-width:100%;min-width:0}
+ body.mw-pupil #mwAnswerClock:not([hidden]){position:sticky!important;top:0;right:auto;bottom:auto;z-index:25;margin:4px 0!important;padding:7px 10px!important}
+ body.mw-pupil[data-classroom-phase=answer] #mwMobileGoAnswer{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:7px 10px;margin:0 0 4px 6px;font-size:13px;color:#285cc2;background:white;border:1px solid #b7cce6;border-radius:8px;font-weight:750}
+ body.mw-pupil[data-active-question=true] #ccZoomViewport{max-height:clamp(200px,37dvh,360px)!important}
+ body.mw-pupil #studentView .boardbar{flex-wrap:wrap!important;min-width:0}
+ body.mw-pupil #studentView .boardbar button:not(.colButton),body.mw-pupil #ccPupilMore summary{min-height:44px!important;max-width:100%}
+ body.mw-pupil #mwPupilAnswer{padding:12px!important;margin:0!important}
+ body.mw-pupil #studentAnswerUI.answerChoices label{min-height:44px!important;overflow-wrap:anywhere;white-space:normal}
+ body.mw-pupil #submitAnswer{min-height:48px!important;width:100%}
+ body.mw-pupil #ccConfidence{min-width:0}
+ body.mw-pupil #ccConfidence button{min-width:0;white-space:normal;overflow-wrap:anywhere}
+ body.mw-pupil #ccPrivateStudent,body.mw-pupil #ccPrivateStudent .ccChatComposer{min-width:0;max-width:100%}
+ body.mw-pupil #ccPrivateStudent textarea{min-width:0;width:100%;box-sizing:border-box}
+ body.mw-pupil #mwTimesGame{min-width:0;width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+ body.mw-pupil #mwPracticeTable{max-width:100%}
+ body.mw-pupil #mwSharedSolution{max-height:none!important;overflow:visible!important}
+ body.mw-pupil #mwSharedSolutionCanvas{max-height:none!important;width:100%;height:auto}
+}
+@media(max-width:380px){
+ body.mw-pupil #studentAnswerUI.answerChoices{grid-template-columns:minmax(0,1fr)!important}
+ body.mw-pupil #mwMobileGoAnswer{margin-left:0!important}
+}
+
+/* Private feedback temporarily replaces waiting play without changing the submission. */
+body.mw-pupil[data-classroom-phase=attention] #mwSharedSolution{display:none!important}
+body.mw-pupil #mwTeacherAttention{background:#edf7ff;border:2px solid #4585b3;border-radius:12px;padding:12px;margin:8px 0;scroll-margin-top:55px;color:#173b5a;overflow-wrap:anywhere}
+#mwTeacherAttention[hidden],#mwTeacherAttention button[hidden]{display:none!important}
+#mwTeacherAttention h2{font-size:18px;margin:0 0 5px}#mwTeacherAttention p{font-size:16px;margin:0 0 8px;white-space:pre-wrap}
+.mw-attention-actions{display:flex;flex-wrap:wrap;gap:8px}.mw-attention-actions button{min-height:42px;padding:7px 12px}
+body.mw-pupil[data-classroom-phase=attention] #ccZoomViewport{scroll-margin-top:50px}
+body.mw-pupil[data-classroom-phase=teach] #mwSharedSolution{scroll-margin-top:8px}
+.mw-sky-scene{height:clamp(190px,37dvh,330px);position:relative;overflow:hidden;isolation:isolate;border:2px solid #a6cfb7;border-radius:18px;background:linear-gradient(#b9e6fa 0%,#eaf8ff 67%,#bfe8a9 68%,#e9f7ca 100%);touch-action:manipulation;user-select:none;cursor:pointer;margin:6px 0 12px}
+.mw-sky-cloud{position:absolute;color:#fff;font-size:clamp(44px,10vw,86px);line-height:1;opacity:.9;text-shadow:0 3px 0 #d6eef8;transform:translate(-50%,-50%);pointer-events:none}
+.mw-sky-flyer,.mw-sky-star{position:absolute;transform:translate(-50%,-50%);pointer-events:none;font-size:clamp(32px,6vw,52px);line-height:1;z-index:2}.mw-sky-flyer{left:23%;top:48%}.mw-sky-star{top:45%;left:92%;color:#b66d00;text-shadow:0 1px 0 #fff,0 0 8px #fff4a1}
+#mwSkyFly{display:block;width:100%;min-height:54px;background:#237846!important;color:white!important;border:1px solid #176039!important;border-radius:12px;font-weight:800;font-size:19px;touch-action:manipulation}
+#mwSkyFly:focus-visible{outline:3px solid #185e97;outline-offset:2px}
+

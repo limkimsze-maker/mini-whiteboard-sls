@@ -1,0 +1,184 @@
+/* Mini Whiteboard · steel edition. Visual treatment only; no classroom logic. */
+html{
+ --steel-bg:#dce2e8;--steel-ink:#17283b;--steel-muted:#536579;--steel-line:#aebbc9;
+ --steel-blue:#1764a1;--steel-blue-dark:#103a65;--steel-cyan:#58b9e8;
+ --steel-face:linear-gradient(150deg,#fff 0%,#f5f8fa 35%,#e7edf2 77%,#f2f5f7 100%);
+ --steel-inset:linear-gradient(155deg,#f5f8fa,#e0e8ee);
+ --steel-button:linear-gradient(180deg,#fff 0%,#f0f4f7 46%,#d8e1e8 100%);
+ --steel-action:linear-gradient(180deg,#287fba 0%,#155d98 48%,#104675 100%);
+ --steel-shadow:0 1px 0 #fff inset,0 4px 12px #162d4620,0 1px 2px #253b4f25;
+ --ink:#17283b!important;--muted:#536579!important;--teal:#1764a1!important;--deep:#103a65!important;--soft:#dce9f3!important;--line:#aebbc9!important;--bg:#e1e7ec!important;--mw-purple:#1764a1!important;--mw-dark:#17283b!important;--mw-lavender:#dce9f3!important;--mw-line:#aebbc9!important;
+ color:#17283b!important;background:#e1e7ec!important;
+}
+html body{
+ color:var(--steel-ink);
+ background:radial-gradient(ellipse at 12% 0%,#fff8 0%,transparent 48%),repeating-linear-gradient(0deg,#ffffff22 0px,#ffffff22 1px,#29445c07 2px,#29445c07 3px),linear-gradient(135deg,#c7d2dd 0%,#eaf0f4 44%,#c5d1dc 100%)!important;
+ background-attachment:fixed!important;
+}
+body .top{
+ background:repeating-linear-gradient(0deg,#ffffff08 0px,#ffffff08 1px,transparent 2px,transparent 4px),linear-gradient(125deg,#17283b 0%,#31465a 34%,#182a3d 68%,#273e53 100%)!important;
+ border-bottom:2px solid #71bce5!important;box-shadow:0 4px 18px #17283b40!important;color:#f5faff!important;
+}
+body .brand h1,body .brand h1 span{color:#f4f8fc!important;letter-spacing:.015em}
+body .brand small{color:#c0d5e5!important;letter-spacing:.045em}
+body .brand .logo{
+ background:linear-gradient(145deg,#9dd9f3 0%,#277db6 44%,#164775 100%)!important;
+ border:1px solid #a5d7ee!important;box-shadow:0 1px 1px #fff8 inset,0 3px 9px #0617267a!important;color:white!important;
+}
+body .topright>a,body .topright .pupilEntrance{color:#d4ecfa!important}
+body .topright .pupilEntrance{border-color:#7196ae!important;background:#24465f!important}
+body #mwLeaveClass,body.mw-pupil #mwLeaveClass{color:#e5f3ff!important}
+body .topright #roleTeacher,body .topright #roleStudent,body #mwCreatorLogin{background:linear-gradient(#465e72,#263b50)!important;color:#f3f8fc!important;border:1px solid #71879a!important}
+body .card,body #mwLessonControls,body #mwLessonLibrary,body #mwLessonCard,body #mwQuestionTray,body #mwManualReview,body #mwTeacherResults,body #mwSelectedMarking,body #mwSharedSolution,body #mwPupilAnswer,body #mwTimesGame,body #joinBox,body #studentQuestion,body dialog{
+ background:var(--steel-face)!important;border:1px solid var(--steel-line)!important;box-shadow:var(--steel-shadow)!important;color:var(--steel-ink)!important;
+}
+body #mwLessonControls{border-top:2px solid #b9dff3!important}
+body #mwLessonCard{background:linear-gradient(145deg,#f3f7fa,#dfe7ef 64%,#f0f5f8)!important}
+body .eyebrow,body .mw-kicker,body .mw-single-action-copy>span{color:#386786!important;letter-spacing:.10em}
+body .card h2,body .card h3,body #mwLessonCard h2,body .mw-library-head h2,body .mw-current-question-head h2,body #studentTitle,body .mw-times-heading h2,body .mw-times-game h3,body .mw-projected-ink-head h2{color:var(--steel-ink)!important}
+body .mw-five-progress,body .mw-overview-help,body .mw-library-head p,body .mw-lesson-tile p,body .mw-lesson-tile small,body .mw-current-question-head p,body .mw-current-answer-type,body .mw-question-selection small,body .mw-times-heading p,body .mw-projected-ink-dialog p,body .mw-step-panel>p,body .mw-monitor-note,body .mw-editor-launchbar p,body .mw-times-game>small,body #mwProjectionHint{color:var(--steel-muted)!important}
+body button,body summary{border-color:#aebbc9}
+body button:not(.primary):not([aria-pressed=true]):not([aria-expanded=true]):not(.pupil):not(.mw-overview-question):not(.mw-select-lesson):not(#mwWaitingGameSign){
+ box-shadow:0 1px 0 #fff9 inset,0 2px 3px #334e6614;
+}
+body button.primary,body #mwPrimaryTeachingAction,body #mwLiveLaunch,body #submitAnswer,body #joinLive,body .mw-select-lesson,body #mwPracticeNext,body #mwFlowReveal,body #mwSolutionProject,body .mw-step-actions button,body #mwEditorLaunch,body .mw-editor-launchbar .primary,body .mw-waiting-game-sign{
+ background:var(--steel-action)!important;color:#fff!important;border:1px solid #124f7f!important;box-shadow:0 1px 0 #8fc9ea90 inset,0 3px 0 #103956,0 4px 10px #173a5d30!important;
+}
+body button.primary:hover:not(:disabled),body #mwPrimaryTeachingAction:hover:not(:disabled),body #submitAnswer:hover:not(:disabled),body #joinLive:hover:not(:disabled){background:linear-gradient(#3999cf,#1764a1 65%,#134a78)!important}
+body button:disabled{opacity:.55!important;cursor:not-allowed}
+body button:focus-visible,body summary:focus-visible,body a:focus-visible,body input:focus-visible,body select:focus-visible{outline:3px solid #1284c5!important;outline-offset:3px}
+body .mw-five-tabs button{background:transparent!important;color:#4e6072!important;border:1px solid transparent!important;box-shadow:none!important}
+body .mw-five-tabs button[aria-expanded=true]{
+ background:linear-gradient(180deg,#eafaff,#c1ddea)!important;color:#174f76!important;border:1px solid #88b5d2!important;box-shadow:0 2px 0 #ffffffb0 inset,0 -3px 0 #47a0d2 inset!important
+}
+body .mw-primary-action-buttons #mwLaunchProjector,body #mwPupilProjectionBar button,body #mwCloseProjectedWork,body .mw-current-question-head button,body .mw-overview-controls button:not(#mwLiveLaunch),body .mw-import-menu summary,body .mw-lesson-more summary,body .mw-library-toolbar button,body .mw-editor-back,body .mw-projected-ink-tools button,body .mw-projected-ink-head button{
+ background:var(--steel-button)!important;color:#25465e!important;border:1px solid #a2b2c1!important;box-shadow:var(--steel-shadow)!important
+}
+body #mwPupilProjectionBar button:disabled{color:#5c6c7c!important}
+body .mw-lesson-tile,body .mw-overview-question,body .mw-question-card{
+ background:linear-gradient(145deg,#fff,#f4f8fa)!important;border-color:#b9c7d4!important;color:#243b50!important;box-shadow:0 2px 5px #253d5215!important
+}
+body .mw-lesson-tile[data-selected=true],body .mw-overview-question[data-selected=true],body .mw-question-card[aria-selected=true]{
+ background:linear-gradient(150deg,#f2fbff,#d8eaf5)!important;border-color:#3c90bf!important;box-shadow:0 0 0 2px #98cce635,0 2px 6px #1d5c8620!important
+}
+body .mw-overview-question[data-live=true]:not([data-selected=true]){border-color:#67a98a!important}
+body .mw-lesson-cover,body .mw-overview-heading strong,body .mw-overview-question[data-selected=true] .mw-overview-flags{
+ background:linear-gradient(150deg,#dcebf4,#c0d5e5)!important;color:#225f89!important
+}
+body .mw-overview-question[data-live=true] .mw-overview-flags{background:#e3f3e9!important;color:#367957!important}
+body .mw-overview-flags,body .mw-overview-type{color:#536579!important}
+body .mw-question-selection,body .mw-launch-timer,body .mw-teacher-settings,body .mw-step-actions,body .mw-solve-question,body .mw-solution-tools,body .mw-shared-question,body .mw-projected-part-b,body .mw-part-editor,body .mw-manual-note,body .mw-result-grid>div,body .mw-library-empty,body .mw-download-choice,body.mw-unified .mw-studio-sidebar,body.mw-unified .mw-image-area,body .mw-insights-details,body #ccAttentionBar,body.mw-teacher .statbox,body .mw-compact-receipt,body.mw-pupil #studentView .boardbar{
+ background:var(--steel-inset)!important;border-color:var(--steel-line)!important;color:var(--steel-ink)!important
+}
+body.mw-unified .mw-studio-head,body.mw-unified .mw-question-editor,body .mw-editor-launchbar,body .mw-step-advanced{background:var(--steel-face)!important;border-color:var(--steel-line)!important;color:var(--steel-ink)!important;box-shadow:var(--steel-shadow)!important}
+body .mw-studio-title label,body .mw-question-label,body .mw-launch-timer label,body .mw-launch-timer p,body .mw-search-label,body .mw-question-options>summary,body summary{color:#41596c!important}
+body input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]),body select,body textarea{background:#f8fbfd!important;color:#17283b!important;border-color:#a7b8c6!important;box-shadow:inset 0 1px 3px #29486110}
+body .mw-solution-tools button[aria-pressed=true],body .mw-projected-ink-tools button[aria-pressed=true],body #ccAttentionBar button[aria-pressed=true],body #mwScrollSheet[aria-pressed=true],body.mw-pupil #studentView .boardbar #penTool.active,body.mw-pupil #studentView .boardbar #eraserTool.active,body .mw-projected-timer{background:var(--steel-action)!important;color:#fff!important;border-color:#1a5c8c!important}
+body.mw-teacher #pupilGrid .pupil.selected{outline-color:#2386bf!important}
+body.mw-teacher .statbox b,body #roomPin,body .mw-join-lobby strong{color:#1764a1!important}
+body.mw-pupil #studentView .boardbar #penTool:not(.active){background:var(--steel-button)!important;color:#25465e!important;border-color:#a2b2c1!important}
+body .mw-pupil-dock,body .mw-pupil-dock[data-state=waiting],body .mw-learning[data-state=received]{background:var(--steel-face)!important;border-color:#9bb9ce!important;color:var(--steel-ink)!important;box-shadow:var(--steel-shadow)!important}
+body .mw-pupil-dock[data-state=waiting] span,body .mw-learning[data-state=received] h2,body .mw-learning[data-state=received] p{color:#215d85!important}
+body .mw-times-choices button{background:var(--steel-button)!important;border:1px solid #8caec5!important;color:#204f71!important;box-shadow:var(--steel-shadow)!important}
+body .mw-times-choices button:hover:not(:disabled){background:#d5eaf7!important}
+body .mw-times-scene{background:radial-gradient(ellipse at 30% 90%,#326d9a,#172c47 70%,#0f1e32)!important}
+body .mw-times-scene:after{background:#7495b1!important}
+body.mw-display #projectorView .projector{background:linear-gradient(145deg,#17283b,#354b5f 50%,#142739)!important}
+body.mw-display #projectionStage{background:var(--steel-face)!important;color:var(--steel-ink)!important;box-shadow:0 10px 30px #0d1c2d4d!important}
+body.mw-display #projectionStage>h1,body.mw-display #projectionStage>p,body .mw-projected-board h2,body.mw-display .projectTop{color:#28465f!important}
+body .mw-projected-progress{color:#536579!important}
+body .mw-join-lobby{background:var(--steel-face)!important;color:var(--steel-ink)!important}
+body #mwDisplayTools{background:linear-gradient(#f5f8fb,#d6e0e8)!important;color:var(--steel-ink)!important;border-color:#aabaca!important}
+body .mw-projected-ink-stack,body .mw-projected-board canvas,body #mwSolutionCanvas,body #studentCanvas,body #teacherCanvas{border-color:#aebbc9!important}
+/* Keep live status colours, individual answer choices and original drawing/ink intact. */
+@media(max-width:650px){body .top{box-shadow:0 2px 10px #17283b35!important}body .card,body #mwLessonControls{box-shadow:0 1px 0 #fff inset,0 3px 8px #162d4620!important}}
+body #mwQuestionTray .mw-editor-footer-actions{background:var(--steel-face)!important;border-color:var(--steel-line)!important}
+body .mw-slide{background:linear-gradient(150deg,#fff,#e6edf2)!important;border-color:#b9c7d4!important}
+body .mw-slide[data-selected=true]{background:linear-gradient(150deg,#f2fbff,#d8eaf5)!important;border-color:#358bc2!important;box-shadow:0 0 0 2px #9fcee5!important}
+body .mw-slide-number{background:#d4e5f0!important;color:#205579!important}
+body .mw-slide-title,body .mw-slide-detail{color:#28465f!important}
+body .mw-response-report,body .mw-report-detail{background:var(--steel-face)!important;border-color:var(--steel-line)!important}
+body .mw-projected-ink-dialog{box-shadow:0 18px 75px #0f223b50!important}
+
+/* Titanium/chrome finish: physically inspired anisotropic grain, edge reflections
+   and a high-contrast multi-stop specular highlight. No external image loads. */
+html{
+ --steel-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='128'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .93' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='%23888' filter='url(%23g)' d='M0 0h480v128H0z' opacity='.22'/%3E%3C/svg%3E");
+ --steel-brush:repeating-linear-gradient(0deg,#ffffff25 0px,#ffffff25 .45px,#11182018 .7px,transparent 1.4px,transparent 2.4px);
+ --steel-face:var(--steel-grain),var(--steel-brush),linear-gradient(117deg,#a0a4a7 0%,#d7dadd 13%,#f8f9f9 29%,#d6dade 39%,#e9ebed 52%,#f7f8f9 66%,#c4c9ce 86%,#a7afb6 100%);
+ --steel-inset:var(--steel-grain),linear-gradient(155deg,#c2c7cb 0%,#e7e9eb 28%,#d6dbde 56%,#f6f7f8 100%);
+ --steel-button:var(--steel-grain),linear-gradient(180deg,#fff 0%,#e7eaec 12%,#bcc4cb 47%,#f4f6f7 49%,#dce1e4 75%,#a3adb6 100%);
+ --steel-action:var(--steel-grain),linear-gradient(180deg,#a5d9f4 0%,#5a99bd 9%,#27638c 27%,#173d5d 49%,#285e86 51%,#163b5d 87%,#0c253c 100%);
+ --steel-ink:#18232d;--steel-muted:#394956;--steel-line:#818d96;
+ --steel-shadow:0 2px 0 #fff inset,0 -2px 0 #7b858e inset,0 0 0 1px #cbd1d6,0 4px 0 #5d6973,0 7px 15px #0b121b55;
+ --ink:#18232d!important;--muted:#394956!important;--line:#818d96!important;
+ --mw-dark:#18232d!important;--mw-line:#818d96!important;--bg:#a5adb4!important;
+ background:#9ba4ac!important;color:#18232d!important;
+}
+html body{
+ background:var(--steel-grain),var(--steel-brush),linear-gradient(110deg,#555f69 0%,#a0a9b1 15%,#d5dade 31%,#969fa8 48%,#bfc6cb 66%,#858f98 84%,#535e68 100%)!important;
+ background-attachment:fixed!important;
+}
+body .top{
+ background:var(--steel-grain),var(--steel-brush),linear-gradient(180deg,#68747e 0%,#343f49 6%,#1b242e 27%,#10171f 51%,#2b3742 53%,#1a222a 90%,#59646f 100%)!important;
+ border-bottom:3px solid #b9c4cc!important;
+ box-shadow:0 1px 0 #eff8ff,0 4px 0 #329cdd,0 8px 18px #11182188!important;
+}
+body .brand h1,body .brand h1 span{color:#f2f5f7!important;text-shadow:0 2px 1px #000,0 -1px 0 #fff5;letter-spacing:.025em}
+body .brand small{color:#c6d0d8!important}
+body .brand .logo{
+ background:var(--steel-grain),linear-gradient(145deg,#f9fbfc 0%,#c5d1d8 20%,#7e929f 39%,#e0e9ef 50%,#aabcc8 70%,#637c91 100%)!important;
+ color:#182c3e!important;border:2px solid #dce9f0!important;
+ box-shadow:0 -2px 0 #526575 inset,0 1px 0 white inset,0 0 0 1px #222e37,0 3px 6px #000a!important;
+}
+body .topright #roleTeacher,body .topright #roleStudent,body #mwCreatorLogin,body .topright .pupilEntrance{
+ background:var(--steel-grain),linear-gradient(180deg,#586774,#2b3945 45%,#1b2630 49%,#344651 100%)!important;
+ border:1px solid #91a0ac!important;color:#f3f7fb!important;box-shadow:0 1px 0 #d8e1e680 inset,0 -1px 2px #0007 inset,0 2px 3px #0007!important;
+}
+body .card,body #mwLessonControls,body #mwLessonLibrary,body #mwLessonCard,body #mwQuestionTray,body #mwManualReview,body #mwTeacherResults,body #mwSelectedMarking,body #mwSharedSolution,body #mwPupilAnswer,body #mwTimesGame,body #joinBox,body #studentQuestion,body dialog{
+ background:var(--steel-face)!important;
+ border:2px solid #a1aab2!important;border-top-color:#f1f3f4!important;border-left-color:#d3d9de!important;border-right-color:#727d86!important;border-bottom-color:#737e88!important;
+ box-shadow:var(--steel-shadow)!important;
+}
+body #mwLessonControls{border-top:3px solid #f9fdff!important}
+body #mwLessonCard{background:var(--steel-face)!important}
+body .mw-five-tabs button[aria-expanded=true]{
+ background:var(--steel-grain),linear-gradient(180deg,#f7fcff 0%,#b8cbd5 43%,#e5f2fa 46%,#bcced8 100%)!important;
+ border:1px solid #7f9cae!important;color:#124264!important;box-shadow:0 1px 0 #fff inset,0 -3px 0 #148fce inset,0 2px 4px #233d5250!important;
+}
+body button.primary,body #mwPrimaryTeachingAction,body #mwLiveLaunch,body #submitAnswer,body #joinLive,body .mw-select-lesson,body #mwPracticeNext,body #mwFlowReveal,body #mwSolutionProject,body .mw-step-actions button,body #mwEditorLaunch,body .mw-editor-launchbar .primary,body .mw-waiting-game-sign{
+ background:var(--steel-action)!important;border:1px solid #b4d5e7!important;color:#fff!important;
+ box-shadow:0 1px 0 #d7efff inset,0 -2px 0 #071c2c inset,0 0 0 1px #284458,0 3px 0 #102b40,0 5px 8px #1b2e3e66!important;
+ text-shadow:0 1px 2px #071a2a;
+}
+body button.primary:hover:not(:disabled),body #mwPrimaryTeachingAction:hover:not(:disabled),body #submitAnswer:hover:not(:disabled),body #joinLive:hover:not(:disabled){background:var(--steel-action)!important;filter:brightness(1.12)}
+body .mw-primary-action-buttons #mwLaunchProjector,body #mwPupilProjectionBar button,body #mwCloseProjectedWork,body .mw-current-question-head button,body .mw-overview-controls button:not(#mwLiveLaunch),body .mw-import-menu summary,body .mw-lesson-more summary,body .mw-library-toolbar button,body .mw-editor-back,body .mw-projected-ink-tools button,body .mw-projected-ink-head button,body .mw-times-choices button{
+ background:var(--steel-button)!important;color:#182b39!important;border:1px solid #929ea8!important;border-top-color:#fff!important;
+ box-shadow:0 1px 0 #fff inset,0 -1px 0 #75818b inset,0 2px 0 #79858f,0 4px 6px #19293440!important;
+}
+body .mw-lesson-tile,body .mw-overview-question,body .mw-question-card,body .mw-slide{
+ background:var(--steel-grain),linear-gradient(145deg,#c9cfd4,#f6f8fa 30%,#e4e8eb 48%,#f6f7f8 65%,#b1bac2)!important;
+ border:1px solid #87949e!important;border-top-color:#f9fbfc!important;box-shadow:0 1px 0 #fff inset,0 -1px 0 #87929c inset,0 3px 6px #1e304b36!important;
+}
+body .mw-lesson-tile[data-selected=true],body .mw-overview-question[data-selected=true],body .mw-question-card[aria-selected=true],body .mw-slide[data-selected=true]{
+ background:var(--steel-grain),linear-gradient(145deg,#b7c8d4,#eff8fc 30%,#c8dce8 48%,#e9f5fb 65%,#a6bccb)!important;
+ border-color:#2186b8!important;box-shadow:0 0 0 2px #53b6ea,0 0 0 3px #d9f3ff,0 4px 9px #1b354a50!important;
+}
+body .mw-lesson-cover,body .mw-slide-number,body .mw-overview-heading strong{
+ background:var(--steel-grain),linear-gradient(145deg,#8e9fac,#dbe5ec 28%,#b1c1ce 42%,#e9f0f4 57%,#91a6b5)!important;
+ border:1px solid #8294a2!important;box-shadow:0 1px 0 #fff9 inset,0 -1px 0 #6f8596 inset!important;
+}
+body .mw-editor-launchbar,body.mw-unified .mw-studio-head,body.mw-unified .mw-question-editor,body #mwQuestionTray .mw-editor-footer-actions,body .mw-pupil-dock{
+ background:var(--steel-face)!important;
+}
+body input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]),body select,body textarea{
+ background:#f8fafb!important;border-color:#7e8c96!important;box-shadow:0 2px 4px #17293826 inset,0 1px 0 #fff!important;
+}
+body.mw-display #projectorView .projector{
+ background:var(--steel-grain),var(--steel-brush),linear-gradient(125deg,#18212a,#4d5963 33%,#232d38 60%,#11191f 100%)!important;
+}
+body #mwDisplayTools{background:var(--steel-button)!important}
+@media(max-width:650px){
+ body .card,body #mwLessonControls{box-shadow:0 1px 0 #fff inset,0 -1px 0 #858f97 inset,0 3px 0 #687681,0 5px 9px #14233350!important}
+}
+
