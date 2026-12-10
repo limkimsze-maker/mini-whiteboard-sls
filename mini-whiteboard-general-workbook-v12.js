@@ -85,9 +85,13 @@ function drawObject(ctx,item){
  }
  ctx.restore();
 }
+// A reserved yellow stroke colour survives the existing classroom ink protocol.
+// No new server event type is needed for highlighter strokes.
+const isHighlight=e=>e?.op==='stroke'&&String(e.color).toLowerCase()==='#fff100'&&!['line','rectangle'].includes(e.tool);
 function drawInk(ctx,e){
  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
  ctx.strokeStyle=color(e.color);ctx.fillStyle=ctx.strokeStyle;
+ if(isHighlight(e)){ctx.globalAlpha=.38;ctx.globalCompositeOperation='multiply';}
  if(e.op==='text'){
   const x=clamp(e.x,0,980),y=clamp(e.y,20,594);
   ctx.font=(e.italic?'italic ':'')+(e.bold?'bold ':'')+clamp(e.size,14,64)+'px system-ui,Arial,sans-serif';ctx.textBaseline='alphabetic';
@@ -129,7 +133,7 @@ drawCommands=function(canvas,events,until=Infinity){
  const forced=Number(canvas?.dataset?.ccWorkbookPage)||null;
  const content=Array.isArray(events)?events:[];
  if(canvas?.id==='studentCanvas'&&window.mwContinuousSheet){const list=content.map((e,i)=>i===content.length-1&&e.op==='stroke'&&e.page===undefined?{...e,page:window.ccWorkbookCurrentPage()}:e);return window.mwContinuousSheet.render(list,until);}
- if(forced||window.ccAnnotationHasMaskedEvents?.(canvas)||content.some(e=>e&&(['math','page','text'].includes(e.op)||pageOf(e)>1))){
+ if(forced||window.ccAnnotationHasMaskedEvents?.(canvas)||content.some(e=>e&&(['math','page','text'].includes(e.op)||pageOf(e)>1||isHighlight(e)||['line','rectangle'].includes(e.tool)))){
   // When the old pupil pen draws a transient, not-yet-committed stroke, treat it
   // as belonging to the visible page rather than defaulting to page one.
   if(canvas?.id==='studentCanvas'&&window.ccWorkbookCurrentPage&&content.length){
@@ -210,12 +214,12 @@ const mathBtns=new Map();
 for(const [kind,label] of choices){
  const b=button(label,'Place and move a '+kind+' model on this working page');
  b.dataset.mathKind=kind;b.setAttribute('aria-pressed','false');
- b.onclick=()=>{mathTool=kind;selectedMathId='';chooseMath();toolPanel.open=true;toast('Tap your working to place '+label.replace(/^[^ ]+ /,'')+'. Drag a model to move it.');};
+ b.onclick=()=>{window.mwPupilRichTools?.exitHighlighter();mathTool=kind;selectedMathId='';chooseMath();toolPanel.open=true;toast('Tap your working to place '+label.replace(/^[^ ]+ /,'')+'. Drag a model to move it.');};
  choiceWrap.append(b);mathBtns.set(kind,b);
 }
 const moveMath=button('↔ Move existing object','Tap and drag a Mathematics object');
 moveMath.id='ccMathMove';
-moveMath.onclick=()=>{mathTool='move';selectedMathId='';chooseMath();toolPanel.open=true};
+moveMath.onclick=()=>{window.mwPupilRichTools?.exitHighlighter();mathTool='move';selectedMathId='';chooseMath();toolPanel.open=true};
 const eraseMath=button('⌫ Remove selected object','Select a Mathematics object to remove it');
 eraseMath.id='ccMathDelete';eraseMath.onclick=()=>{
  if(!isInteractive()||!policy.math||!selectedMathId){toast('Tap a Maths object to select it first.');return}
@@ -356,10 +360,11 @@ window.ccWorkbookSelectionBatch=events=>{
  return '';
 };
 function applyPupilPermissions(){
- const keys={pen:['penTool'],eraser:['eraserTool'],shapes:['ccPupilLine','ccPupilRect'],text:['ccPupilText']};
+ const keys={pen:['penTool','ccPupilHighlighter'],eraser:['eraserTool'],shapes:['ccPupilLine','ccPupilRect'],text:['ccPupilText']};
  for(const [name,ids] of Object.entries(keys))for(const id of ids){
   const element=$(id);if(element)element.disabled=!policy[name];
  }
+ if(!policy.pen)window.mwPupilRichTools?.exitHighlighter();
  if(!policy.math){mathTool='';selectedMathId='';chooseMath();}
  if(!policy.pages&&currentPage!==1){currentPage=1;selectedMathId='';if(isPupil()&&!state.question?.ended)addInk({op:'page',page:1,at:eventTime()});paintPupilBoard();}
  refreshPupilPage();
