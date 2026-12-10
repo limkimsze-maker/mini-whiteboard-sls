@@ -320,34 +320,55 @@ if(new URLSearchParams(location.search).get('embedded')==='1'){
 (()=>{
  const params=new URLSearchParams(location.search);
  if(params.get('mode')==='projector'||params.has('pupil')||location.pathname.endsWith('-pupil.html'))return;
- const active=()=>state.role==='teacher'&&state.mode==='live'&&Boolean(state.room&&state.teacherToken);
- const note=document.createElement('span');
- note.id='mwTeacherLeaveWarning';
- note.className='pill amber';
- note.textContent='⚠ Keep teacher tab open';
- note.title='Closing, refreshing or leaving this teacher page disconnects the class. The lesson may end if you do not reconnect within five minutes.';
- note.setAttribute('role','status');
- note.hidden=true;
- note.style.cssText='font-size:12px;white-space:normal;max-width:220px;line-height:1.2';
- document.getElementById('onlinePill').after(note);
+ const teacher=()=>state.role==='teacher';
+ const active=()=>teacher()&&state.mode==='live'&&Boolean(state.room);
+ const warning='Keep this teacher page open. Closing, refreshing or leaving it can end the lesson for all pupils.';
+ const badge=document.createElement('span');
+ badge.id='mwTeacherLeaveWarning';
+ badge.textContent='⚠ Do not close this tab';
+ badge.title=warning;
+ badge.hidden=true;
+ badge.style.cssText='background:#ffebba;color:#78350f;border:1px solid #e4aa35;border-radius:8px;padding:5px 9px;font-size:12px;font-weight:800;white-space:normal;line-height:1.2';
+ document.getElementById('onlinePill').after(badge);
+ const banner=document.createElement('div');
+ banner.id='mwTeacherLeaveBanner';
+ banner.setAttribute('role','status');
+ banner.style.cssText='box-sizing:border-box;margin:0 0 6px;padding:7px 10px;border:1px solid #e4aa35;border-left:5px solid #c77b08;border-radius:8px;background:#fff3d6;color:#78350f;font-size:13px;font-weight:750;line-height:1.35;overflow-wrap:anywhere';
+ let armed=false,confirmedLeave=false,lastActive;
  function warnBeforeLeaving(event){
-  if(!active())return;
+  if(!active()||confirmedLeave)return;
   event.preventDefault();
-  event.returnValue=true;
+  event.returnValue='Your live classroom may end.';
  }
- let armed=false;
  function sync(){
-  const next=active();
-  note.hidden=!next;
+  const next=active(),host=document.getElementById('mwLessonControls')||document.getElementById('teacherView');
+  if(host&&banner.parentElement!==host)host.prepend(banner);
+  banner.hidden=!teacher();
+  badge.hidden=!next;
+  if(next!==lastActive){
+   banner.textContent=next?'⚠ LIVE CLASS — '+warning:'⚠ Important: once your class starts, do not close or refresh this teacher page. It may end the lesson for all pupils.';
+   lastActive=next;
+   banner.style.background=next?'#ffedc2':'#fff7e6';
+  }
   if(next===armed)return;
   armed=next;
   if(next)window.addEventListener('beforeunload',warnBeforeLeaving);
   else window.removeEventListener('beforeunload',warnBeforeLeaving);
  }
+ // For links within the teacher header, show an explicit warning as well.
+ document.getElementById('appHeader').addEventListener('click',event=>{
+  if(!active()||event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  const link=event.target.closest('a[href]');
+  if(!link||link.hasAttribute('download')||link.target&&link.target!=='_self'||link.getAttribute('href').startsWith('#'))return;
+  if(!window.confirm(warning+'\n\nSelect Cancel to return to the lesson.')){
+   event.preventDefault();event.stopImmediatePropagation();return;
+  }
+  confirmedLeave=true;
+  setTimeout(()=>{confirmedLeave=false;},1500);
+ },true);
  const priorUpdate=updateRoomUI;
  updateRoomUI=function(...args){try{return priorUpdate.apply(this,args);}finally{sync();}};
  sync();
- // Catch connection recovery, room closure and any role transitions.
  setInterval(sync,300);
 })();
 </script>
