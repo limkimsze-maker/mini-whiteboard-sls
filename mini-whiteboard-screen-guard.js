@@ -7,11 +7,15 @@ const label={teacher:'Teacher screen',student:'Pupil screen',projector:'Projecti
 document.title='Mini Whiteboard · '+label;
 const css=document.createElement('style');
 css.textContent=`
-.mw-screen-role{display:inline-flex;align-items:center;gap:4px;flex:none;vertical-align:middle;white-space:nowrap;font:700 11px/1.2 system-ui,sans-serif;padding:4px 8px;border:1px solid;border-radius:999px;letter-spacing:.01em}
-.mw-screen-role[data-role=teacher]{background:#e4efff;border-color:#a5c4eb;color:#164c80}
-.mw-screen-role[data-role=student]{background:#def4e7;border-color:#9dcbae;color:#175c3a}
-.mw-screen-role[data-role=projector]{background:#eee8fc;border-color:#bfacd8;color:#503d7d}
-#mwProjectionScreenRole{position:fixed;bottom:6px;right:8px;z-index:10000;pointer-events:none;box-shadow:0 1px 4px #142b3d22}
+.mw-screen-role{display:inline-flex!important;align-items:center;gap:5px;flex:none;vertical-align:middle;white-space:nowrap;font:800 12px/1.2 system-ui,sans-serif!important;padding:5px 9px;border:1px solid transparent;border-radius:6px;letter-spacing:.04em;text-transform:uppercase;color:#fff!important}
+.mw-screen-role[data-role=teacher]{background:#155c9a!important;border-color:#124d80}
+.mw-screen-role[data-role=student]{background:#176c45!important;border-color:#145c3c}
+.mw-screen-role[data-role=projector]{background:#62499c!important;border-color:#513a83}
+#appHeader .brand{flex-wrap:wrap;column-gap:8px!important;row-gap:4px!important;min-width:0}
+#mwScreenIdentity{margin:0;align-self:center}
+#mwProjectionScreenRole.mw-role-floating{position:fixed;top:6px;left:8px;z-index:10000;pointer-events:none;box-shadow:0 1px 4px #142b3d33}
+@media(max-width:400px){#mwScreenIdentity{font-size:10px!important;padding:4px 6px;letter-spacing:.02em}#appHeader .brand{column-gap:5px!important}}
+
 #mwTeacherTabGuard{position:fixed;inset:0;z-index:2147483647;background:#f2f6fa;display:grid;place-items:center;padding:20px;overflow:auto;color:#17324d;font-family:system-ui,sans-serif}
 #mwTeacherTabGuard[hidden]{display:none!important}
 #mwTeacherTabGuard .mw-guard-card{max-width:460px;width:100%;padding:24px;background:#fff;border:1px solid #b7c9db;border-radius:16px;box-shadow:0 8px 28px #17324d12}
@@ -25,16 +29,19 @@ html[data-mw-teacher-tab=blocked] body>:not(#mwTeacherTabGuard){visibility:hidde
 document.head.append(css);
 const badge=document.createElement('span');badge.className='mw-screen-role';badge.dataset.role=role;badge.textContent=label;
 if(role==='projector'){
- badge.id='mwProjectionScreenRole';const place=()=>{const parent=document.fullscreenElement||document.getElementById('projectorView')||document.body;if(badge.parentElement!==parent)parent.append(badge);};place();document.addEventListener('fullscreenchange',place);return;
+ badge.id='mwProjectionScreenRole';
+ const place=()=>{const tools=document.getElementById('mwDisplayTools'),floating=!!document.fullscreenElement||params.get('embedded')==='1'||!tools;const parent=floating?(document.fullscreenElement||document.getElementById('projectorView')||document.body):tools;badge.classList.toggle('mw-role-floating',floating);if(badge.parentElement!==parent)parent.prepend(badge);};
+ place();document.addEventListener('fullscreenchange',place);return;
 }
-const head=document.querySelector('#appHeader .topright')||document.getElementById('appHeader');
-if(head)head.prepend(badge);
+badge.id='mwScreenIdentity';
+const head=document.querySelector('#appHeader .brand')||document.getElementById('appHeader');
+if(head)head.append(badge);
 if(role!=='teacher')return;
 const lockName='mini-whiteboard-sls:teacher-workspace:v1',leaseKey=lockName+':lease';
 const tabId=typeof crypto.randomUUID==='function'?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);
 let owns=false,pending=false,active=true,generation=0,releaseLock=null,heartbeat=null,leaseMode=false,creating=false;
 const overlay=document.createElement('section');overlay.id='mwTeacherTabGuard';overlay.setAttribute('aria-label','Teacher screen access');
-overlay.innerHTML='<div class="mw-guard-card"><span class="mw-screen-role" data-role="teacher">Teacher screen</span><h1 id="mwGuardTitle">Checking teacher screen…</h1><p id="mwGuardText" role="status">Only one teacher screen can be active in this browser.</p><button id="mwGuardRetry" type="button" disabled>Checking…</button><a href="./mini-whiteboard-teacher-control-pupil.html">Open pupil entrance instead</a></div>';
+overlay.innerHTML='<div class="mw-guard-card"><span class="mw-screen-role" data-role="teacher">Teacher screen</span><h1 id="mwGuardTitle">Checking teacher screen…</h1><p id="mwGuardText" role="status">Only one teacher screen can be active in this browser.</p><button id="mwGuardRetry" type="button" disabled>Checking…</button><a href="./mini-whiteboard-teacher-control-pupil.html?v=20261210screenid2">Open pupil entrance instead</a></div>';
 document.body.append(overlay);
 const title=overlay.querySelector('#mwGuardTitle'),message=overlay.querySelector('#mwGuardText'),retry=overlay.querySelector('#mwGuardRetry');
 const savedInert=new Map();

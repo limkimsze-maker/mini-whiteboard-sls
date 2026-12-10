@@ -16,7 +16,7 @@
  const title=$('appHeader').querySelector('h1');title.textContent='Mini Whiteboard';
  document.title=pupil?'Mini Whiteboard · Pupil':'Mini Whiteboard';
  if(!pupil&&!projector){
-  const join=document.createElement('a');join.textContent='Pupil entrance';join.href='mini-whiteboard-teacher-control-pupil.html';join.className='pupilEntrance';
+  const join=document.createElement('a');join.textContent='Pupil entrance';join.href='mini-whiteboard-teacher-control-pupil.html?v=20261210screenid2';join.className='pupilEntrance';
   $('roleStudent').replaceWith(join);
  }
  const style=document.createElement('style');style.textContent='[hidden]{display:none!important}.pupilEntrance{font-size:14px;font-weight:750;color:#0f766e;padding:9px;border:1px solid #b6d5cc;border-radius:9px;text-decoration:none}#backend,#studentBackend{display:none}#ccTeacherConnectionHelp{display:none}body{font-size:16px}label{font-size:14px}';document.head.append(style);
