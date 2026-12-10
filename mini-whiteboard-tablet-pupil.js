@@ -20,7 +20,7 @@ const heading=board.querySelector('.mw-work-heading');if(heading)heading.append(
 const tools=window.mwPupilRichTools;
 if(tools){
  const group=create('div',null,'mwTabletRichTools');group.className='mw-tablet-tools';
- const shape=create('select',null,'mwPupilShapePicker');shape.setAttribute('aria-label','Shape to draw');for(const [value,label] of [['','Shapes ▾'],['line','Line'],['arrow','Arrow'],['double','Double arrow'],['rectangle','Rectangle'],['oval','Oval'],['triangle','Triangle'],['tick','Tick'],['cross','Cross']])shape.add(new Option(label,value));shape.onchange=()=>{if(shape.value)tools.shape(shape.value);};
+ const shape=create('select',null,'mwPupilShapePicker');shape.setAttribute('aria-label','Shape to draw');for(const [value,label] of [['','Shapes'],['line','╱  Line'],['arrow','→  Arrow'],['double','↔  Double arrow'],['rectangle','▭  Rectangle'],['oval','⬭  Oval'],['triangle','△  Triangle'],['tick','✓  Tick'],['cross','✕  Cross']])shape.add(new Option(label,value));shape.options[0].disabled=true;shape.title='Choose a shape, then drag on the board';shape.onchange=()=>{if(shape.value)tools.shape(shape.value);monitor();};
  const size=create('select',null,'mwPupilTextSize');size.setAttribute('aria-label','Text size');for(const n of [20,30,40,54])size.add(new Option('Text '+n,String(n)));size.value='30';size.onchange=()=>tools.textSize(Number(size.value));
  const moveText=button('mwPupilMoveText','↔ Move text',()=>tools.moveText());
  group.append(shape,size);
@@ -41,10 +41,12 @@ if(tools){
  const mo=new MutationObserver(updateMath);for(const b of Object.values(targets))if(b)mo.observe(b,{attributes:true,attributeFilter:['disabled']});
  updateMath();group.append(picker);
  $('ccPupilText').textContent='T Text';$('clearInk').textContent='Clear';$('ccPupilMore').querySelector('summary').textContent='More ▾';
- const monitor=()=>{shape.disabled=Boolean($('ccPupilLine')?.disabled);size.disabled=moveText.disabled=Boolean($('ccPupilText')?.disabled);moveText.setAttribute('aria-pressed',String(tools.mode()==='moveText'));if(tools.mode()!=='line'&&tools.mode()!=='rect')shape.value='';};
+ const monitor=()=>{shape.disabled=Boolean($('ccPupilLine')?.disabled);size.disabled=moveText.disabled=Boolean($('ccPupilText')?.disabled);moveText.setAttribute('aria-pressed',String(tools.mode()==='moveText'));const active=tools.mode()==='line'||tools.mode()==='rect';shape.value=active?tools.shapeKind():'';shape.dataset.active=String(active);};
  const obs=new MutationObserver(monitor);for(const id of ['penTool','eraserTool','ccPupilLine','ccPupilRect','ccPupilText']){const n=$(id);if(n)obs.observe(n,{attributes:true,attributeFilter:['class','disabled']});}monitor();bar.addEventListener('click',()=>requestAnimationFrame(monitor));
 }
 const css=create('style');css.textContent=`
+#mwPupilShapePicker[data-active=true]{background:#dcecff!important;color:#174b8a!important;border-color:#79a6da!important;font-weight:700}
+#mwPupilShapePicker{min-width:116px}
 body.mw-pupil.mw-tablet-layout #appHeader{padding:4px 12px!important;min-height:38px;box-shadow:none}
 body.mw-pupil.mw-tablet-layout #appHeader .logo{width:30px;height:30px;font-size:17px;border-radius:8px}
 body.mw-pupil.mw-tablet-layout #appHeader h1{font-size:17px!important}
