@@ -52,6 +52,8 @@ css.textContent=[
  '#studentView .boardbar .cc-size-pill{min-width:45px!important;border-radius:9px;border:1px solid #c0d8d3;background:#fff}',
  '#studentView .boardbar .cc-size-pill[aria-pressed=true]{background:#d8f6ea;color:#075d55;box-shadow:inset 0 0 0 2px #0f766e}',
  '#studentView .boardbar .cc-tool-on{background:#0f766e!important;color:white!important;border-color:#0f766e!important}',
+ '#ccPupilHighlighter{display:inline-flex;align-items:center;justify-content:center;gap:4px}',
+ '#ccPupilHighlighter[aria-pressed=true]{background:#fff0a0!important;color:#634b0c!important;border-color:#c9a72e!important;box-shadow:inset 0 0 0 1px #c9a72e}',
  '#ccPupilMore{position:relative;font-size:13px;color:#17324d}',
  '#ccPupilMore summary{list-style:none;cursor:pointer;padding:12px 10px;border-radius:10px;border:1px solid #b9d2ce;background:#fff;font-weight:800;white-space:nowrap;min-height:44px;display:flex;align-items:center}',
  '#ccPupilMore summary::-webkit-details-marker{display:none}',
@@ -109,6 +111,9 @@ const toolsRow=document.createElement('div');toolsRow.className='cc-more-row';
 const line=button('ccPupilLine','／ Line','Draw a straight mathematical line');
 const rect=button('ccPupilRect','▭ Rectangle','Draw a bar model or box');
 const type=button('ccPupilText','T Text','Tap the board to type mathematics or words');
+const highlighter=button('ccPupilHighlighter','Highlighter','Highlight your working with translucent yellow ink');
+highlighter.innerHTML='<svg aria-hidden="true" width="15" height="15" viewBox="0 0 20 20" fill="none"><path d="m4 12 8-9 5 5-8 9H4z" fill="#ffe65c" stroke="#765e14" stroke-width="1.3"/><path d="M2 18h8" stroke="#e4c51e" stroke-width="2"/></svg> Highlighter';
+highlighter.setAttribute('aria-pressed','false');$('penTool').after(highlighter);
 toolsRow.append(line,rect,type);
 const optRow=document.createElement('div');optRow.className='cc-more-row';
 const gridButton=button('ccPupilGridToggle','▦ Grid: Off','Toggle the faint working grid');
@@ -135,6 +140,7 @@ function changeMode(next){
  for(const e of [line,rect,type])e.classList.toggle('cc-tool-on',e===({line:line,rect:rect,text:type}[mode]));
  $('penTool').classList.toggle('active',mode==='pen');
  $('eraserTool').classList.toggle('active',mode==='eraser');
+ highlighter.setAttribute('aria-pressed',String(mode==='highlighter'));
  canvas.style.cursor=mode==='text'?'text':'crosshair';
 }
 $('penTool').addEventListener('click',()=>{mode='pen';hideTextBox();syncModes()});
@@ -142,12 +148,15 @@ $('eraserTool').addEventListener('click',()=>{mode='eraser';hideTextBox();syncMo
 for(const b of document.querySelectorAll('#studentView [data-ink]'))b.addEventListener('click',()=>{mode='pen';hideTextBox();syncModes()});
 function syncModes(){
  for(const e of [line,rect,type])e.classList.remove('cc-tool-on');
- $('penTool').classList.toggle('active',mode==='pen');$('eraserTool').classList.toggle('active',mode==='eraser');
+ $('penTool').classList.toggle('active',mode==='pen');$('eraserTool').classList.toggle('active',mode==='eraser');highlighter.setAttribute('aria-pressed',String(mode==='highlighter'));
  canvas.style.cursor=mode==='text'?'text':'crosshair';
 }
 line.onclick=()=>{shapeKind='line';changeMode('line');more.open=false};
 rect.onclick=()=>{shapeKind='rectangle';changeMode('rect');more.open=false};
 type.onclick=()=>{changeMode('text');more.open=false};
+function exitHighlighter(){if(mode==='highlighter'){mode='pen';syncModes();}}
+highlighter.onclick=()=>{if(highlighter.disabled)return;if(mode==='highlighter'){$('penTool').click();return;}if(!window.ccWorkbookSelectionEdit?.()){toast('Wait for your teacher to resume working.');return;}$('penTool').click();changeMode('highlighter');};
+bar.addEventListener('click',e=>{if(e.target.closest('#mwScrollSheet'))exitHighlighter();},true);
 gridButton.onclick=()=>{gridOn=!gridOn;stage.classList.toggle('cc-show-grid',gridOn);gridButton.textContent=gridOn?'▦ Grid: On':'▦ Grid: Off';gridButton.setAttribute('aria-pressed',String(gridOn))};
 oldWidth?.addEventListener('input',updateSizes);
 function coords(e){
@@ -195,7 +204,7 @@ function showText(e){
 function stopEvent(e){e.preventDefault();e.stopImmediatePropagation()}
 canvas.addEventListener('pointerdown',e=>{
  if(e.button!==0&&e.pointerType==='mouse')return;
- if(mode==='pen'||mode==='eraser'){e.preventDefault();return}
+ if(mode==='pen'||mode==='eraser'||mode==='highlighter'){e.preventDefault();return}
  stopEvent(e);
  if(!state.question){toast('Wait for the teacher to launch a question.');return}
  if(mode==='text'){showText(e);return}
@@ -245,7 +254,7 @@ document.addEventListener('pointerdown',e=>{
  if(!typeBox.hidden&&!typeBox.contains(e.target)&&e.target!==canvas)hideTextBox();
 });
 updateSizes();
-window.mwPupilRichTools={shape(kind){if(line.disabled||rect.disabled)return;line.click();shapeKind=kind;},textSize(n){textSize=n;type.click()},format(key,value){if(key==='bold')bold=value;if(key==='italic')italic=value;if(key==='underline')underline=value;},moveText(){if(type.disabled)return;type.click();changeMode('moveText');},mode(){return mode},shapeKind(){return shapeKind}};
+window.mwPupilRichTools={shape(kind){if(line.disabled||rect.disabled)return;line.click();shapeKind=kind;},textSize(n){textSize=n;type.click()},format(key,value){if(key==='bold')bold=value;if(key==='italic')italic=value;if(key==='underline')underline=value;},moveText(){if(type.disabled)return;type.click();changeMode('moveText');},mode(){return mode},shapeKind(){return shapeKind},exitHighlighter};
 })();
 
 
