@@ -50,7 +50,7 @@ const clamp=(v,max)=>Math.max(0,Math.min(max,v));
 const safePage=v=>Math.max(1,Math.min(3,Number(v)||1));
 const defaultTools=()=>({tool:'pen',highlightColour:'#fff100',colour:'#d32036',width:7,textSize:40,bold:false,italic:false,underline:false});
 const toolsList=['select','pen','eraser','highlighter','text','line','arrow','double','rectangle','oval','triangle','tick','cross'];
-function initialPage(message){const pages=(message.events||[]).filter(e=>['stroke','text','math'].includes(e.op)).map(e=>e.page||1);return pages.includes(message.currentPage)?message.currentPage:pages[0]||1;}
+function initialPage(message){const pages=(message.events||[]).filter(e=>['stroke','text','math'].includes(e.op)).map(e=>e.page||1);return Number.isInteger(Number(message.currentPage))&&Number(message.currentPage)>=1&&Number(message.currentPage)<=3?Number(message.currentPage):pages[0]||1;}
 function canvas(label){const c=make('canvas');c.width=W;c.height=H;c.setAttribute('aria-label',label);return c;}
 function shapePaths(kind,a,b){
  const [x,y]=a,[u,v]=b,head=(p,q)=>{const angle=Math.atan2(q[1]-p[1],q[0]-p[0]);return [[clamp(q[0]-26*Math.cos(angle-.5),W),clamp(q[1]-26*Math.sin(angle-.5),H)],q,[clamp(q[0]-26*Math.cos(angle+.5),W),clamp(q[1]-26*Math.sin(angle+.5),H)]];};
@@ -132,7 +132,7 @@ function createWorkspace(root,onChange,canEdit){
  const redoButton=btn('Redo',()=>{if(redo.length&&!active){actions.push(redo.pop());refresh();}});
  const clear=btn('Clear',()=>{if(!active&&actions.length)commit({kind:'clear',area:'both',page});});
  bar.append(undo,redoButton,clear);
- const pageSelect=make('select');pageSelect.setAttribute('aria-label','Working page');for(let n=1;n<=3;n++){const o=make('option',null,'Page '+n);o.value=n;pageSelect.append(o);}pageSelect.onchange=()=>{if(active)return;pageChosen=true;page=safePage(pageSelect.value);renderBase();refresh();};bar.append(pageSelect);
+ const pageSelect=make('select');pageSelect.setAttribute('aria-label','Working page');for(let n=1;n<=3;n++){const o=make('option',null,['Top','Middle','Bottom'][n-1]);o.value=n;pageSelect.append(o);}pageSelect.onchange=()=>{if(active)return;pageChosen=true;page=safePage(pageSelect.value);renderBase();refresh();};bar.append(pageSelect);
  function snapshot(){return {actions,page,redo,tools};}
  function controls(){const enabled=canEdit();for(const [tool,b] of toolButtons){b.disabled=!enabled;b.setAttribute('aria-pressed',String(tools.tool===tool));}for(const [key,b] of formatButtons){b.disabled=!enabled;b.setAttribute('aria-pressed',String(tools[key]));}shapes.value=toolButtons.has(tools.tool)?'':tools.tool;highlight.value=tools.highlightColour;highlight.disabled=!enabled||!!active;colour.value=tools.colour;width.value=String(tools.width);size.value=String(tools.textSize);pageSelect.value=String(page);for(const b of [shapes,colour,width,size,pageSelect])b.disabled=!enabled||!!active;undo.disabled=!enabled||!actions.length||!!active;redoButton.disabled=!enabled||!redo.length||!!active;clear.disabled=!enabled||!actions.length||!!active;for(const layer of [qInk,wInk]){layer.setAttribute('aria-disabled',String(!enabled));layer.style.cursor=window.MWAnnotationUI.cursor(tools.tool,tools.highlightColour);}}
  function paintBoth(){paint(qInk,actions,'question',page);paint(wInk,actions,'work',page);controls();}
@@ -178,14 +178,14 @@ function sendSnapshot(snapshot){if(token&&dialog.open)window.MWLessonDisplay?.po
 dialog.addEventListener('cancel',e=>{e.preventDefault();window.dispatchEvent(new Event('mwClosePupilProjection'));});
 window.addEventListener('mwProjectedWorkReady',e=>{
  const d=e.detail;if(!dialog.open||!view||!d?.token||d.questionId&&d.questionId!==questionId||d.id&&d.id!==pupilId)return;
- token=d.token;view.load({...d,question:d.question||state.question},false);view.connected(true);syncName();sendSnapshot(view.snapshot());
+ token=d.token;view.load({...d,currentPage:view.snapshot().page,question:d.question||state.question},false);view.connected(true);syncName();sendSnapshot(view.snapshot());
 });
 window.addEventListener('mwProjectedAnnotationInput',e=>{
  const d=e.detail;if(!dialog.open||!view||!token||d?.token!==token)return;view.apply(d);
 });
 window.MWProjectedInk={
  toggleName(){if(!dialog.open||!pupilId)return;revealed=!revealed;syncName();},
- open(){view?.destroy();token=null;revealed=!!$('showPupilName')?.checked;questionId=state.question?.id;pupilId=state.selected;const p=state.pupils.get(pupilId),model=window.MWAnswerModel,q=state.question;view=createWorkspace(dialog,sendSnapshot,()=>true);view.load({question:q,events:state.selectedEvents||[],currentPage:p?.currentPage,answer:model?.responseSummary(q,p),answerFormat:model?.parts(q).map(model.responseType).join(' · '),label:document.getElementById('showPupilName')?.checked?p?.name:'Solution A'});syncName();view.connected(false);if(!dialog.open)dialog.showModal();},
+ open(){view?.destroy();token=null;revealed=!!$('showPupilName')?.checked;questionId=state.question?.id;pupilId=state.selected;const p=state.pupils.get(pupilId),model=window.MWAnswerModel,q=state.question;view=createWorkspace(dialog,sendSnapshot,()=>true);view.load({question:q,events:state.selectedEvents||[],currentPage:Number(document.getElementById('teacherCanvas')?.dataset.ccWorkbookPage)||p?.currentPage,answer:model?.responseSummary(q,p),answerFormat:model?.parts(q).map(model.responseType).join(' · '),label:document.getElementById('showPupilName')?.checked?p?.name:'Solution A'});syncName();view.connected(false);if(!dialog.open)dialog.showModal();},
  close(){view?.destroy();view=null;token=null;revealed=false;const box=$('showPupilName');if(box)box.checked=false;if(dialog.open)dialog.close();}
 };
 })();
