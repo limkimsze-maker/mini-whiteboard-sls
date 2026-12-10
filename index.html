@@ -312,7 +312,7 @@ if(new URLSearchParams(location.search).get('embedded')==='1'){
 <script defer src="mini-whiteboard-lesson-library.js?v=20261210compactprep"></script>
 <script defer src="mini-whiteboard-podium.js?v=20261207phone1"></script>
 <script defer src="mini-whiteboard-projected-ink.js?v=20261210teachmath"></script>
-<script defer src="mini-whiteboard-five-steps.js?v=20261210teachmath"></script>
+<script defer src="mini-whiteboard-five-steps.js?v=20261210singlepupil"></script>
 <script defer src="mini-whiteboard-classroom-extras.js?v=20261210focuspages"></script>
 <script defer src="mini-whiteboard-response-reports.js?v=20261205results"></script>
 <script defer src="mini-whiteboard-friendly.js?v=20261207allteach"></script>
@@ -418,6 +418,28 @@ document.addEventListener('DOMContentLoaded',function(){
 #mwStepPanel2 #mwMonitor #pupilGrid .mw-pupil-project-card > .pupil {
   height: auto !important;
   min-height: 0 !important;
+}
+/* A one-pupil lesson opens directly on that pupil's editable working sheet. */
+#mwStepPanel2 #mwLiveAnswerPane[data-single-pupil] :is(#mwMonitor, #mwInspectBack, #mwProjectFocusedPupil),
+#mwStepPanel2 #mwLiveAnswerPane[data-single-pupil] #mwInspect > .dashboardHeader,
+body:has(#mwStepPanel2 #mwLiveAnswerPane[data-single-pupil]) #mwPupilProjectionBar {
+  display: none !important;
+}
+#mwStepPanel2 #mwLiveAnswerPane[data-single-pupil] .mw-pupil-focus-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+#mwStepPanel2 #mwLiveAnswerPane[data-single-pupil] .mw-pupil-focus-header h2 {
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+#mwStepPanel2 #mwLiveAnswerPane[data-single-pupil] .mw-focus-answer {
+  flex-basis: 100%;
+  overflow-wrap: anywhere;
+  margin: 0;
 }
 /* Keep the pupil tile below its sibling Project button during hover and focus. */
 #mwMonitor #pupilGrid .mw-pupil-project-card > .pupil:is(:hover, :focus, :focus-within) {

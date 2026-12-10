@@ -247,7 +247,9 @@ const focusHeader=el('div',null,'mw-pupil-focus-header');
 const inspectBack=button('← All pupils',()=>{focusId=null;syncPupilWorkspace();liveAnswerPane.scrollTop=0;});inspectBack.id='mwInspectBack';
 const focusName=el('h2','Pupil working');focusName.id='mwFocusName';
 const focusSignal=el('span','Waiting','mw-pupil-signal');
-focusHeader.append(inspectBack,focusName,focusSignal);inspect.prepend(focusHeader);
+const focusAnswer=el('p',null,'mw-focus-answer');
+focusAnswer.hidden=true;
+focusHeader.append(inspectBack,focusName,focusSignal,focusAnswer);inspect.prepend(focusHeader);
 const caption=working.querySelector('.boardCaption');if(caption)caption.textContent='Live pupil working';
 if(chatPanel)chatColumn.prepend(chatPanel);
 const openSelected=button('Open selected pupil',()=>showPupilWorkspace(state.selected));openSelected.id='mwOpenSelectedPupil';openSelected.disabled=true;
@@ -268,15 +270,25 @@ function pupilSignal(p){
  return {color,label:labels.join(' · ')||'Waiting'};
 }
 function syncPupilWorkspace(){
+ const singlePupil=step===2&&state.pupils.size===1;
+ if(singlePupil&&!state.pupils.has(state.selected)){
+  selectPupil(state.pupils.keys().next().value);
+  return;
+ }
  const p=state.pupils.get(state.selected),signal=pupilSignal(p);
+ liveAnswerPane.toggleAttribute('data-single-pupil',singlePupil);
+ const q=state.question;
+ const showAnswer=singlePupil&&q&&model.parts(q).some(part=>!part.manualMarking);
+ focusAnswer.hidden=!showAnswer;
+ const answer=showAnswer?'Answer: '+model.responseSummary(q,p):'';
+ if(focusAnswer.textContent!==answer)focusAnswer.textContent=answer;
  inspect.dataset.mwSignal=signal.color;focusSignal.dataset.mwSignal=signal.color;focusSignal.textContent=signal.label;
  focusName.textContent=p?p.name:'Pupil working';openSelected.disabled=!p;
  if(focusId&&!state.pupils.has(focusId))focusId=null;
  const focused=step===1&&!!focusId&&focusId===state.selected;
  liveAnswerPane.dataset.pupilFocus=String(focused);
- if(focused){
+ if(focused||singlePupil){
   if(pupilProject.parentElement!==focusHeader)focusHeader.insertBefore(pupilProject,focusSignal);
-  // Private messaging is a separate pop-up.
  }else if(pupilProject.parentElement!==pupilProjectionBar)pupilProjectionBar.prepend(pupilProject);
  window.MWPupilDashboard?.refresh();
 }
