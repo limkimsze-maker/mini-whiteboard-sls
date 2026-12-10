@@ -87,7 +87,7 @@ function drawObject(ctx,item){
 }
 // A reserved yellow stroke colour survives the existing classroom ink protocol.
 // No new server event type is needed for highlighter strokes.
-const isHighlight=e=>e?.op==='stroke'&&String(e.color).toLowerCase()==='#fff100'&&!['line','rectangle'].includes(e.tool);
+const isHighlight=e=>e?.op==='stroke'&&['#fff100','#ff5253','#40a9ff','#51dc72','#b879ff'].includes(String(e.color).toLowerCase())&&!['line','rectangle'].includes(e.tool);
 function drawInk(ctx,e){
  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
  ctx.strokeStyle=color(e.color);ctx.fillStyle=ctx.strokeStyle;
