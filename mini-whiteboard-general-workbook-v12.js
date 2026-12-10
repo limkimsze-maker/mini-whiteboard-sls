@@ -148,7 +148,7 @@ drawCommands=function(canvas,events,until=Infinity){
  const forced=Number(canvas?.dataset?.ccWorkbookPage)||null;
  const content=Array.isArray(events)?events:[];
  if(canvas?.id==='studentCanvas'&&window.mwContinuousSheet){const list=content.map((e,i)=>i===content.length-1&&e.op==='stroke'&&e.page===undefined?{...e,page:window.ccWorkbookCurrentPage()}:e);return window.mwContinuousSheet.render(list,until);}
- if(forced||window.ccAnnotationHasMaskedEvents?.(canvas)||content.some(e=>e&&(['math','page','text'].includes(e.op)||pageOf(e)>1||isHighlight(e)||['line','rectangle'].includes(e.tool)))){
+ if(canvas?.id==='teacherCanvas'||forced||window.ccAnnotationHasMaskedEvents?.(canvas)||content.some(e=>e&&(['math','page','text'].includes(e.op)||pageOf(e)>1||isHighlight(e)||['line','rectangle'].includes(e.tool)))){
   // When the old pupil pen draws a transient, not-yet-committed stroke, treat it
   // as belonging to the visible page rather than defaulting to page one.
   if(canvas?.id==='studentCanvas'&&window.ccWorkbookCurrentPage&&content.length){
