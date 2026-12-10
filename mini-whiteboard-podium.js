@@ -53,8 +53,8 @@ handle=function(message){
  if(message.type==='lessonProgress')updateProgress(message);
  if(message.type==='lessonPodium'){show(message);}
  if(pupil&&['feedback','feedbackPolicy','feedbackSettings','welcome'].includes(message.type)){if(message.correctAnswer&&state.question?.feedbackReleased&&message.questionId===state.question.id)state.question.correctAnswer=message.correctAnswer;renderPupilAnswer();if(state.question?.feedbackReleased){screen.hidden=false;document.body.classList.add('mw-show-podium');screen.style.setProperty('display','block','important');screen.style.setProperty('position','fixed');screen.style.setProperty('inset','0');screen.style.setProperty('z-index','2147483647');screen.style.setProperty('overflow','auto');screen.style.setProperty('max-width','none');screen.style.setProperty('background','#fff');if(!podium){$('mwPodiumHeading').textContent='Answer revealed';$('mwPodiumPlaces').textContent='Waiting for podium results…';}}}
- if(pupil&&message.type==='question'){podium=null;hide();}
- if(!pupil&&!projector&&state.mode==='live'&&['feedbackSettings','feedbackPolicy'].includes(message.type)&&message.released&&state.question?.id===message.questionId){const id=message.questionId;setTimeout(()=>{if(state.question?.id===id&&state.question.feedbackReleased)send({type:'showLessonPodium'});},350);}
+ if((pupil||projector)&&message.type==='question'){podium=null;hide();}
+ if(!pupil&&!projector&&state.mode==='live'&&['feedbackSettings','feedbackPolicy'].includes(message.type)&&message.released&&state.question?.id===message.questionId){const id=message.questionId;setTimeout(()=>{if(state.question?.id===id&&state.question.feedbackReleased){send({type:'projectAllAnswers',questionId:id,enabled:true});send({type:'showLessonPodium'});}},350);}
  if(projector&&['question','projectQuestion','feedbackPolicy'].includes(message.type)&&podium&&screen.hidden===false&&!$('projectionStage').contains(screen))$('projectionStage').append(screen);
  if(message.type==='lessonPodiumClosed')hide();
  if(message.type==='lessonCleared'||message.type==='roomEnded'){progress=null;podium=null;updateProgress(null);hide();}
