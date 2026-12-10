@@ -52,8 +52,8 @@ css.textContent=[
  '#studentView .boardbar .cc-size-pill{min-width:45px!important;border-radius:9px;border:1px solid #c0d8d3;background:#fff}',
  '#studentView .boardbar .cc-size-pill[aria-pressed=true]{background:#d8f6ea;color:#075d55;box-shadow:inset 0 0 0 2px #0f766e}',
  '#studentView .boardbar .cc-tool-on{background:#0f766e!important;color:white!important;border-color:#0f766e!important}',
- '#ccPupilHighlighter{display:inline-flex;align-items:center;justify-content:center;gap:4px}',
- '#ccPupilHighlighter[aria-pressed=true]{background:#fff0a0!important;color:#634b0c!important;border-color:#c9a72e!important;box-shadow:inset 0 0 0 1px #c9a72e}',
+ 'body #studentView .boardbar #ccPupilHighlighter{display:inline-flex!important;align-items:center;justify-content:center;gap:4px;flex-shrink:0;background:#fff8d2!important;color:#634b0c!important;border-color:#e1c65b!important;white-space:nowrap}',
+ 'body #studentView .boardbar #ccPupilHighlighter[aria-pressed=true]{background:#fff0a0!important;color:#634b0c!important;border-color:#c9a72e!important;box-shadow:inset 0 0 0 1px #c9a72e}',
  '#ccPupilMore{position:relative;font-size:13px;color:#17324d}',
  '#ccPupilMore summary{list-style:none;cursor:pointer;padding:12px 10px;border-radius:10px;border:1px solid #b9d2ce;background:#fff;font-weight:800;white-space:nowrap;min-height:44px;display:flex;align-items:center}',
  '#ccPupilMore summary::-webkit-details-marker{display:none}',
@@ -111,7 +111,7 @@ const toolsRow=document.createElement('div');toolsRow.className='cc-more-row';
 const line=button('ccPupilLine','／ Line','Draw a straight mathematical line');
 const rect=button('ccPupilRect','▭ Rectangle','Draw a bar model or box');
 const type=button('ccPupilText','T Text','Tap the board to type mathematics or words');
-const highlighter=button('ccPupilHighlighter','Highlighter','Highlight your working with translucent yellow ink');
+const highlighter=$('ccPupilHighlighter')||button('ccPupilHighlighter','Highlighter','Highlight your working with translucent yellow ink');
 highlighter.innerHTML='<svg aria-hidden="true" width="15" height="15" viewBox="0 0 20 20" fill="none"><path d="m4 12 8-9 5 5-8 9H4z" fill="#ffe65c" stroke="#765e14" stroke-width="1.3"/><path d="M2 18h8" stroke="#e4c51e" stroke-width="2"/></svg> Highlighter';
 highlighter.setAttribute('aria-pressed','false');$('penTool').after(highlighter);
 toolsRow.append(line,rect,type);
