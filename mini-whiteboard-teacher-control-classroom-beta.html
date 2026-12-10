@@ -315,6 +315,42 @@ if(new URLSearchParams(location.search).get('embedded')==='1'){
 <script defer src="mini-whiteboard-response-reports.js?v=20261205reports1"></script>
 <script defer src="mini-whiteboard-friendly.js?v=20261207allteach"></script>
 <script defer src="mini-whiteboard-pupil-avatar.js?v=20261207avatars"></script>
+<script>
+/* Protect the live teacher tab, including the PIN lobby and reconnection. */
+(()=>{
+ const params=new URLSearchParams(location.search);
+ if(params.get('mode')==='projector'||params.has('pupil')||location.pathname.endsWith('-pupil.html'))return;
+ const active=()=>state.role==='teacher'&&state.mode==='live'&&Boolean(state.room&&state.teacherToken);
+ const note=document.createElement('span');
+ note.id='mwTeacherLeaveWarning';
+ note.className='pill amber';
+ note.textContent='⚠ Keep teacher tab open';
+ note.title='Closing, refreshing or leaving this teacher page disconnects the class. The lesson may end if you do not reconnect within five minutes.';
+ note.setAttribute('role','status');
+ note.hidden=true;
+ note.style.cssText='font-size:12px;white-space:normal;max-width:220px;line-height:1.2';
+ document.getElementById('onlinePill').after(note);
+ function warnBeforeLeaving(event){
+  if(!active())return;
+  event.preventDefault();
+  event.returnValue=true;
+ }
+ let armed=false;
+ function sync(){
+  const next=active();
+  note.hidden=!next;
+  if(next===armed)return;
+  armed=next;
+  if(next)window.addEventListener('beforeunload',warnBeforeLeaving);
+  else window.removeEventListener('beforeunload',warnBeforeLeaving);
+ }
+ const priorUpdate=updateRoomUI;
+ updateRoomUI=function(...args){try{return priorUpdate.apply(this,args);}finally{sync();}};
+ sync();
+ // Catch connection recovery, room closure and any role transitions.
+ setInterval(sync,300);
+})();
+</script>
 </body>
 </html>
 
