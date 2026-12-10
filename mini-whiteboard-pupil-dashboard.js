@@ -5,6 +5,7 @@ const $=id=>document.getElementById(id), el=(tag,text,cls)=>{const n=document.cr
 const api=window.MWPupilWorkspace, pane=$('mwLiveAnswerPane');
 const css=document.createElement('style');
 css.textContent=`
+body.mw-compact-pupil #ccFormStudentHelpWrap{display:none!important}
 #ccPrivateStudentToggle[open]{position:fixed!important;z-index:1000;right:12px;bottom:12px;width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:#fff;border:1px solid #aac7dd;border-radius:12px;padding:10px;box-shadow:0 12px 45px #17324d44}
 #ccPrivateStudentToggle[open] summary{margin:0 0 7px}#ccPrivateStudentToggle[open] summary:after{content:'  · Close ×';float:right}
 #ccPrivateTeacher:not(.cc-chat-docked){display:none!important}
@@ -63,6 +64,7 @@ body.mw-five-step-teacher #mwStepPanel1 #mwInspect .mw-pupil-focus-header button
 .mw-focus-rail #ccTakeTools,.mw-focus-rail #ccAnnTools,.mw-focus-rail .cc-ann-actions,.mw-focus-rail .cc-take-row{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px!important;padding:0!important;margin:3px 0!important}
 .mw-focus-rail button[data-mw-icon]{font-size:0!important;min-width:0!important;width:100%!important;min-height:31px!important;max-height:33px!important;padding:1px!important;display:grid!important;place-items:center;border-radius:6px!important}
 .mw-focus-rail button[data-mw-icon]:before{content:attr(data-mw-icon);font-size:18px;font-weight:700;line-height:1}
+.mw-focus-rail #ccTakeTools,.mw-focus-rail #ccAnnTools{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 .mw-focus-rail select{grid-column:1/-1;min-height:26px!important;font-size:10px!important;padding:2px!important;width:100%!important}
 .mw-focus-rail label{font-size:10px!important;align-self:center;display:flex;align-items:center;flex-wrap:wrap}
 .mw-focus-rail input[type=color]{width:100%!important;height:25px!important;padding:1px!important}
@@ -76,10 +78,12 @@ body.mw-five-step-teacher #mwStepPanel1 #mwInspect .mw-pupil-focus-header button
 .mw-focus-board .mw-focus-tools-details summary{cursor:pointer;font-weight:700}
 body.mw-five-step-teacher #mwStepPanel1 #mwInspect .mw-focus-board .boardBox{width:100%;max-width:100%}
 body.mw-five-step-teacher #mwStepPanel1 #mwInspect #mwSelectedMarking{margin:6px 0!important}
-@media(min-width:880px) and (min-height:540px){body.mw-five-step-teacher #mwStepPanel1 #mwLiveAnswerPane{height:100%;max-height:none}body.mw-five-step-teacher #mwStepPanel1 #mwLiveAnswerPane[data-pupil-focus=true]{overflow:auto} }
+@media(min-width:880px) and (min-height:540px){body.mw-five-step-teacher #mwStepPanel1 #mwLiveAnswerPane{height:100%;max-height:none}body.mw-five-step-teacher #mwStepPanel1 #mwLiveAnswerPane[data-pupil-focus=true]{overflow:hidden}body.mw-five-step-teacher #mwStepPanel1 #mwInspect{height:100%;overflow:hidden}body.mw-five-step-teacher #mwStepPanel1 #mwInspect .mw-focus-workspace{height:var(--mw-focus-h,420px);align-items:stretch}body.mw-five-step-teacher #mwStepPanel1 #mwInspect .mw-focus-rail{height:100%;overflow:auto;overscroll-behavior:contain}body.mw-five-step-teacher #mwStepPanel1 #mwInspect .mw-focus-board{height:100%;overflow:auto;align-items:center;overscroll-behavior:contain}body.mw-five-step-teacher #mwStepPanel1 #mwInspect .mw-focus-board .boardBox{flex:0 0 auto;width:min(100%,calc((var(--mw-focus-h,420px) - 32px)*5/3))!important}body.mw-five-step-teacher #mwStepPanel1 #mwInspect .mw-focus-tools-details{width:100%;flex:0 0 auto} }
 @media(max-width:879px){#mwStatusCounters{grid-template-columns:1fr}#mwStatusDashboard{min-height:380px!important;height:auto!important}#mwStatusGrid{min-height:250px;max-height:60dvh}#mwStatusCounters button{flex-direction:column;gap:3px;font-size:11px}#mwStatusSelection{margin-left:0}.mw-focus-workspace{grid-template-columns:88px minmax(0,1fr)}body.mw-five-step-teacher #mwStepPanel1 #mwCurrentQuestion{flex-wrap:wrap}}
 `;document.head.append(css);
 if(!api||!pane)return;
+// Keep less-used classroom actions available in the existing Options dialog.
+const options=$('mwFitOptions');if(options){const controls=el('details');controls.append(el('summary','Classroom controls and report'));for(const id of ['ccClassPauseBar','downloadReport','closeRoom']){const n=$(id);if(n)controls.append(n);}options.append(controls);}
 const chat=$('ccPrivateTeacher');if(chat)document.body.append(chat);
 function openChat(id){if(!state.pupils.has(id))return;if(state.selected!==id)api.select(id);chat?.classList.add('cc-chat-docked');$('ccTeacherChatText')?.focus();}
 const focusConfidence=el('span','','mw-pupil-signal');focusConfidence.id='mwFocusConfidence';$('mwFocusName')?.after(focusConfidence);const openMessage=btn('✉ Private message',()=>openChat(state.selected));openMessage.id='mwFocusPrivateMessage';$('mwFocusName')?.after(openMessage);
@@ -96,6 +100,10 @@ if(content&&board){
  surface.append(board,details);
  for(const n of old)if(n!==board&&!rail.contains(n)&&n!==workspace)details.append(n);
  if(side)for(const n of [...side.children])details.append(n);
+ const book=$('ccBookPanel');if(book)details.append(book);
+ const focusHeader=$('mwFocusName')?.parentElement;
+ const fitWork=()=>{if(pane.dataset.pupilFocus!=='true'||!pane.clientHeight)return;const h=Math.max(230,Math.floor(pane.clientHeight-(focusHeader?.offsetHeight||38)-26));inspect.style.setProperty('--mw-focus-h',h+'px');};
+ if(window.ResizeObserver){const ro=new ResizeObserver(fitWork);ro.observe(pane);if(focusHeader)ro.observe(focusHeader);}new MutationObserver(fitWork).observe(pane,{attributes:true,attributeFilter:['data-pupil-focus']});window.addEventListener('resize',fitWork);fitWork();
  // Add accessible icons using the original buttons (hover/focus descriptions retain full labels).
  const icons={off:'◎',move:'✥',add:'⊕',remove:'⊖',pen:'✎',text:'T',erase:'⌫',line:'╱',arrow:'↗',rectangle:'□',ellipse:'○',triangle:'△',none:'◎',eraseTeacher:'⌫',maskPupil:'⌦',restorePupil:'↶'};
  const icon=(b,glyph)=>{if(!b||!glyph)return;const label=b.textContent.trim();b.dataset.mwIcon=glyph;b.title=label;b.setAttribute('aria-label',label);};
@@ -118,7 +126,7 @@ function flags(p){return [p.correct===true?'correct':null,p.correct===false?'wro
 function labels(keys){return keys.map(k=>categories.find(c=>c[0]===k)?.[1]||k).join(' · ');}
 function track(pupils){
  const q=state.question,room=String(state.room||'');if(!q||!room)return;
- const isDemo=state.mode==='demo',scope=state.mode+':'+room;if(sessionRoom!==scope){sessionRoom=scope;session=scope+':'+(q.startedAt||Date.now());last.clear();demoLog=[];}
+ const isDemo=state.mode==='demo',scope=state.mode+':'+room+':'+(state.sessionStartedAt||'');if(sessionRoom!==scope){sessionRoom=scope;session=scope+':'+(q.startedAt||Date.now());last.clear();demoLog=[];}
  const qkey=q.id+':'+(q.retryRound||0);
  if(priorQ!==qkey){priorQ=qkey;filter='all';}
  let changed=false;
