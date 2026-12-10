@@ -37,7 +37,7 @@ function workModel(events,until=Infinity,forcedPage=null){
  const chosen=forcedPage&&Number.isInteger(forcedPage)?clamp(forcedPage,1,MAX_PAGES):lastPage;
  const objects=new Map(),ink=[];
  for(const e of active[chosen-1]){
-  if(e.op!=='math'){if(!e.ccHidden)ink.push(e);continue}
+  if(e.op!=='math'){if(!e.ccHidden){if(e.op==='text'&&e.id){const prior=ink.findIndex(t=>t.op==='text'&&t.id===e.id);if(prior>=0)ink.splice(prior,1);}ink.push(e);}continue}
   const id=keyOf(e.id);
   if(e.action==='add'&&TYPES.includes(e.kind))objects.set(id,{id,kind:e.kind,x:clamp(e.x,0,1000),y:clamp(e.y,0,600)});
   else if(e.action==='move'&&objects.has(id)){const item=objects.get(id);item.x=clamp(e.x,0,1000);item.y=clamp(e.y,0,600)}
@@ -88,8 +88,8 @@ function drawInk(ctx,e){
  ctx.strokeStyle=color(e.color);ctx.fillStyle=ctx.strokeStyle;
  if(e.op==='text'){
   const x=clamp(e.x,0,980),y=clamp(e.y,20,594);
-  ctx.font=clamp(e.size,14,64)+'px system-ui,Arial,sans-serif';ctx.textBaseline='alphabetic';
-  ctx.fillText(String(e.text||'').slice(0,80),x,y,Math.max(10,990-x));
+  ctx.font=(e.italic?'italic ':'')+(e.bold?'bold ':'')+clamp(e.size,14,64)+'px system-ui,Arial,sans-serif';ctx.textBaseline='alphabetic';
+  ctx.fillText(String(e.text||'').slice(0,80),x,y,Math.max(10,990-x));if(e.underline){ctx.lineWidth=Math.max(1,e.size/16);ctx.beginPath();ctx.moveTo(x,y+3);ctx.lineTo(x+Math.min(990-x,ctx.measureText(String(e.text||'').slice(0,80)).width),y+3);ctx.stroke();}
  }else if(e.op==='stroke'&&Array.isArray(e.pts)&&e.pts.length){
   const pts=e.pts,xy=p=>[Number(p[0])||0,Number(p[1])||0];
   ctx.lineWidth=clamp(e.width,1,60);ctx.beginPath();const [x,y]=xy(pts[0]);ctx.moveTo(x,y);
@@ -124,7 +124,7 @@ drawCommands=function(canvas,events,until=Infinity){
  const forced=Number(canvas?.dataset?.ccWorkbookPage)||null;
  const content=Array.isArray(events)?events:[];
  if(canvas?.id==='studentCanvas'&&window.mwContinuousSheet){const list=content.map((e,i)=>i===content.length-1&&e.op==='stroke'&&e.page===undefined?{...e,page:window.ccWorkbookCurrentPage()}:e);return window.mwContinuousSheet.render(list,until);}
- if(forced||window.ccAnnotationHasMaskedEvents?.(canvas)||content.some(e=>e&&(['math','page'].includes(e.op)||pageOf(e)>1))){
+ if(forced||window.ccAnnotationHasMaskedEvents?.(canvas)||content.some(e=>e&&(['math','page','text'].includes(e.op)||pageOf(e)>1))){
   // When the old pupil pen draws a transient, not-yet-committed stroke, treat it
   // as belonging to the visible page rather than defaulting to page one.
   if(canvas?.id==='studentCanvas'&&window.ccWorkbookCurrentPage&&content.length){

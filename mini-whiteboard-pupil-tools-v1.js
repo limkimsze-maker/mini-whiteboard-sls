@@ -43,7 +43,7 @@ if(new URLSearchParams(location.search).get('mode')==='projector')return;
 const $=id=>document.getElementById(id);
 const canvas=$('studentCanvas'), bar=$('penTool')?.closest('.boardbar'), student=$('studentActivity');
 if(!canvas||!bar||!student)return;
-let mode='pen',drawing=null,txtPoint=null,gridOn=false,expanded=false;
+let mode='pen',drawing=null,txtPoint=null,gridOn=false,expanded=false,shapeKind='line',textSize=30,bold=false,italic=false,underline=false,movingText=null;
 const css=document.createElement('style');
 css.textContent=[
  '#studentView .boardbar{position:relative;gap:7px;align-items:center;padding:9px}',
@@ -145,8 +145,8 @@ function syncModes(){
  $('penTool').classList.toggle('active',mode==='pen');$('eraserTool').classList.toggle('active',mode==='eraser');
  canvas.style.cursor=mode==='text'?'text':'crosshair';
 }
-line.onclick=()=>{changeMode('line');more.open=false};
-rect.onclick=()=>{changeMode('rect');more.open=false};
+line.onclick=()=>{shapeKind='line';changeMode('line');more.open=false};
+rect.onclick=()=>{shapeKind='rectangle';changeMode('rect');more.open=false};
 type.onclick=()=>{changeMode('text');more.open=false};
 gridButton.onclick=()=>{gridOn=!gridOn;stage.classList.toggle('cc-show-grid',gridOn);gridButton.textContent=gridOn?'▦ Grid: On':'▦ Grid: Off';gridButton.setAttribute('aria-pressed',String(gridOn))};
 oldWidth?.addEventListener('input',updateSizes);
@@ -159,8 +159,17 @@ function eventTime(){return Math.max(0,Date.now()-(state.question?.startedAt||Da
 function shapeEvent(first,last){
  const x=Math.max(0,Math.min(1000,first.x)),y=Math.max(0,Math.min(600,first.y));
  const X=Math.max(0,Math.min(1000,last.x)),Y=Math.max(0,Math.min(600,last.y));
- const pts=mode==='line'?[[x,y],[X,Y]]:[[x,y],[X,y],[X,Y],[x,Y],[x,y]];
- return{op:'stroke',pts,color:state.inkColor,width:state.inkWidth,at:eventTime()};
+ let pts;
+ const kind=shapeKind,dx=X-x,dy=Y-y,angle=Math.atan2(dy,dx),head=Math.min(50,Math.max(12,Math.hypot(dx,dy)*.23)),wing=(a,b,t)=>[a-head*Math.cos(t),b-head*Math.sin(t)];
+ if(kind==='rectangle')pts=[[x,y],[X,y],[X,Y],[x,Y],[x,y]];
+ else if(kind==='oval')pts=Array.from({length:41},(_,i)=>[(x+X)/2+dx/2*Math.cos(i*Math.PI/20),(y+Y)/2+dy/2*Math.sin(i*Math.PI/20)]);
+ else if(kind==='triangle')pts=[[(x+X)/2,y],[X,Y],[x,Y],[(x+X)/2,y]];
+ else if(kind==='tick')pts=[[x,y+dy*.5],[x+dx*.36,Y],[X,y]];
+ else if(kind==='cross')pts=[[x,y],[X,Y],[(x+X)/2,(y+Y)/2],[X,y],[x,Y]];
+ else if(kind==='arrow'||kind==='double') {pts=[[x,y],[X,Y],wing(X,Y,angle-.5),[X,Y],wing(X,Y,angle+.5),[X,Y]];if(kind==='double')pts.push([x,y],wing(x,y,angle+Math.PI-.5),[x,y],wing(x,y,angle+Math.PI+.5));}
+ else pts=[[x,y],[X,Y]];
+ pts=pts.map(([a,b])=>[Math.max(0,Math.min(1000,a)),Math.max(0,Math.min(600,b))]);
+ return{op:'stroke',pts,tool:kind==='line'?'line':'rectangle',color:state.inkColor,width:state.inkWidth,at:eventTime()};
 }
 function preview(){
  if(!drawing)return;
@@ -182,16 +191,19 @@ canvas.addEventListener('pointerdown',e=>{
  stopEvent(e);
  if(!state.question){toast('Wait for the teacher to launch a question.');return}
  if(mode==='text'){showText(e);return}
+ if(mode==='moveText'){const point=coords(e),page=window.ccWorkbookCurrentPage?.()||1,model=window.ccMathWorkbookModel?.(state.myEvents,Infinity,page); const hit=[...(model?.ink||[])].reverse().find(t=>t.op==='text'&&t.id&&point.x>=t.x-10&&point.x<=t.x+Math.max(40,t.text.length*t.size*.7)&&point.y>=t.y-t.size-10&&point.y<=t.y+12);if(hit){canvas.setPointerCapture(e.pointerId);movingText={event:hit,point,id:e.pointerId,page};}else toast('Tap and drag a text box you inserted.');return}
  if(mode==='line'||mode==='rect'){
   canvas.setPointerCapture(e.pointerId);
   const p=coords(e);drawing={id:e.pointerId,start:p,end:p};preview();
  }
 },true);
 canvas.addEventListener('pointermove',e=>{
+ if(movingText?.id===e.pointerId){stopEvent(e);const p=coords(e),t=movingText.event;drawCommands(canvas,[...state.myEvents,{...t,x:Math.max(0,Math.min(980,t.x+p.x-movingText.point.x)),y:Math.max(20,Math.min(594,t.y+p.y-movingText.point.y)),page:movingText.page}]);return;}
  if(!drawing||drawing.id!==e.pointerId)return;
  stopEvent(e);drawing.end=coords(e);preview();
 },true);
 canvas.addEventListener('pointerup',e=>{
+ if(movingText?.id===e.pointerId){stopEvent(e);const p=coords(e),m=movingText,t=m.event;movingText=null;addInk({...t,x:Math.max(0,Math.min(980,t.x+p.x-m.point.x)),y:Math.max(20,Math.min(594,t.y+p.y-m.point.y)),page:m.page,at:eventTime()});return;}
  if(!drawing||drawing.id!==e.pointerId)return;
  stopEvent(e);
  drawing.end=coords(e);const first=drawing.start,last=drawing.end;
@@ -200,6 +212,7 @@ canvas.addEventListener('pointerup',e=>{
  else drawCommands(canvas,state.myEvents);
 },true);
 canvas.addEventListener('pointercancel',e=>{
+ if(movingText?.id===e.pointerId){stopEvent(e);movingText=null;drawCommands(canvas,state.myEvents);return;}
  if(!drawing||drawing.id!==e.pointerId)return;
  stopEvent(e);drawing=null;drawCommands(canvas,state.myEvents);
 },true);
@@ -207,7 +220,7 @@ insert.onclick=()=>{
  const text=typeInput.value.trim();
  if(!txtPoint||!state.question){hideTextBox();return}
  if(!text){typeInput.focus();return}
- const e={op:'text',text:text.slice(0,80),x:txtPoint.x,y:Math.max(20,Math.min(594,txtPoint.y)),size:Math.max(22,Math.min(52,24+state.inkWidth)),color:state.inkColor,at:eventTime()};
+ const e={op:'text',id:'txt-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),text:text.slice(0,80),x:txtPoint.x,y:Math.max(20,Math.min(594,txtPoint.y)),size:textSize,bold,italic,underline,color:state.inkColor,at:eventTime()};
  hideTextBox();addInk(e);changeMode('pen');
 };
 cancel.onclick=hideTextBox;
@@ -224,6 +237,7 @@ document.addEventListener('pointerdown',e=>{
  if(!typeBox.hidden&&!typeBox.contains(e.target)&&e.target!==canvas)hideTextBox();
 });
 updateSizes();
+window.mwPupilRichTools={shape(kind){if(line.disabled||rect.disabled)return;line.click();shapeKind=kind;},textSize(n){textSize=n;type.click()},format(key,value){if(key==='bold')bold=value;if(key==='italic')italic=value;if(key==='underline')underline=value;},moveText(){if(type.disabled)return;type.click();changeMode('moveText');},mode(){return mode},shapeKind(){return shapeKind}};
 })();
 
 
