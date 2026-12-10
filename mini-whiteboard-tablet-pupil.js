@@ -79,6 +79,7 @@ body.mw-pupil.mw-tablet-layout #studentView .boardbar>label:has(#penWidth){displ
 body.mw-pupil.mw-tablet-layout #penWidth{width:65px!important}
 body.mw-pupil.mw-tablet-layout #mwTabletQuestionPane{grid-column:1;grid-row:2;min-width:0;min-height:0;background:white;border:1px solid #bbcddc;border-radius:10px;display:flex;flex-direction:column;gap:5px;padding:9px;overflow:auto;overscroll-behavior:contain}
 body.mw-pupil.mw-tablet-layout #mwTabletQuestionHeading{display:flex;align-items:center;justify-content:space-between;gap:5px;color:#315777;font-size:12px;letter-spacing:.05em}
+body.mw-pupil[data-drawable-question=true] #studentQuestion,body.mw-pupil[data-drawable-question=true] #mwTabletQuestionHeading{display:none!important}
 body.mw-pupil.mw-tablet-layout #studentQuestion{border:0!important;background:transparent!important;padding:5px 2px!important;margin:0!important;box-shadow:none!important}
 body.mw-pupil.mw-tablet-layout #studentQuestion>p{font-size:clamp(17px,2.2vw,27px)!important;line-height:1.3!important;font-weight:800!important}
 body.mw-pupil.mw-tablet-layout #studentQuestion img{max-height:25dvh!important;max-width:100%!important;object-fit:contain!important}
