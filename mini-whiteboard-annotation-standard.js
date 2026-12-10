@@ -13,13 +13,27 @@
   return svg('<g fill="none" stroke="#426aae" stroke-width="2"><rect x="6" y="6" width="20" height="20" rx="2"/><path d="M2 6h8M6 2v8"/></g>',6,6);
  };
  const style=document.createElement('style');style.textContent=`
- .boardbar,.mw-solution-tools,.mw-pupil-workspace-tools,.cc-ann-actions{gap:4px!important;flex-wrap:wrap!important;align-items:center!important;padding:4px!important}
+ .boardbar,.mw-solution-tools,.mw-pupil-workspace-tools,.cc-ann-actions{gap:4px!important;flex-wrap:nowrap!important;align-items:center!important;padding:4px!important}
  :is(.boardbar,.mw-solution-tools,.mw-pupil-workspace-tools,.cc-ann-actions) button:not(.colButton),:is(.boardbar,.mw-solution-tools,.mw-pupil-workspace-tools,.cc-ann-actions) select{min-height:34px!important;min-width:30px!important;font-size:12px!important;padding:4px 7px!important;border-radius:6px!important;white-space:nowrap!important}
  :is(.boardbar,.mw-solution-tools,.mw-pupil-workspace-tools,.cc-ann-actions) label{display:inline-flex!important;align-items:center!important;gap:3px!important;font-size:11px!important;margin:0!important}
  :is(.boardbar,.mw-solution-tools,.mw-pupil-workspace-tools,.cc-ann-actions) input[type=color]{width:33px!important;height:34px!important;padding:2px!important}
  :is(.boardbar,.mw-solution-tools,.mw-pupil-workspace-tools,.cc-ann-actions) input[type=range]{width:64px!important}
  :is(.boardbar,.mw-solution-tools,.mw-pupil-workspace-tools,.cc-ann-actions) button[aria-pressed=true]{background:#175ba5!important;color:#fff!important;border-color:#175ba5!important}
  :is(.boardbar,.mw-solution-tools,.mw-pupil-workspace-tools,.cc-ann-actions) select{width:auto!important;max-width:130px}
+ /* One horizontally scrollable tool strip, even on narrow tablets. */
+ html body #studentView #studentActivity .boardbar,
+ html body .mw-solution-tools,html body .mw-pupil-workspace-tools,
+ html body #ccTeacherAnnotation .cc-ann-actions{
+  flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;
+  max-width:100%!important;min-width:0!important;box-sizing:border-box;
+  justify-content:flex-start!important;scrollbar-width:thin;overscroll-behavior-x:contain;
+  -webkit-overflow-scrolling:touch;white-space:nowrap;
+ }
+ html body #studentView #studentActivity .boardbar>:not([hidden]),
+ html body .mw-solution-tools>:not([hidden]),html body .mw-pupil-workspace-tools>:not([hidden]),
+ html body #ccTeacherAnnotation .cc-ann-actions>:not([hidden]){flex:0 0 auto!important;min-width:0}
+ html body #studentView #studentActivity .boardbar :is(.mw-tablet-tools,#ccMoveZoom,#ccPupilSizes){flex-wrap:nowrap!important;flex:0 0 auto!important;white-space:nowrap}
+ html body #studentView #studentActivity .boardbar :is(.mw-tablet-tools,#ccMoveZoom,#ccPupilSizes)>*{flex-shrink:0!important}
  @media(pointer:coarse){:is(.boardbar,.mw-solution-tools,.mw-pupil-workspace-tools,.cc-ann-actions) button:not(.colButton),:is(.boardbar,.mw-solution-tools,.mw-pupil-workspace-tools,.cc-ann-actions) select{min-height:40px!important}}
  `;document.head.append(style);
  window.MWAnnotationUI={colours,isHighlight,options,cursor};
