@@ -14,9 +14,8 @@ const qMarker=marker(question),expandMarker=marker(expand),barMarker=marker(bar)
 const left=create('section',null,'mwTabletQuestionPane');left.setAttribute('aria-label','Question and answer');left.hidden=true;
 const questionHead=create('div',null,'mwTabletQuestionHeading');questionHead.append(create('strong','QUESTION'));left.append(questionHead);
 const headActions=create('div',null,'mwTabletHeaderActions');hero.append(headActions);
-const full=button('mwTabletFull','⛶ Larger board',()=>{const on=work.classList.toggle('mw-tablet-full');full.textContent=on?'← Question & answer':'⛶ Larger board';full.setAttribute('aria-pressed',String(on));fit();});
 const goWork=button('mwTabletGoWork','✎ Go to working',()=>board.scrollIntoView({block:'start',behavior:'smooth'}));
-const goAnswer=button('mwTabletGoAnswer','Answer ↑',()=>{if(work.classList.contains('mw-tablet-full'))full.click();left.scrollIntoView({block:'start',behavior:'smooth'});});
+const goAnswer=button('mwTabletGoAnswer','Answer ↑',()=>{left.scrollIntoView({block:'start',behavior:'smooth'});});
 const heading=board.querySelector('.mw-work-heading');if(heading)heading.append(goAnswer);
 const tools=window.mwPupilRichTools;
 if(tools){
@@ -24,14 +23,23 @@ if(tools){
  const shape=create('select',null,'mwPupilShapePicker');shape.setAttribute('aria-label','Shape to draw');for(const [value,label] of [['','Shapes ▾'],['line','Line'],['arrow','Arrow'],['double','Double arrow'],['rectangle','Rectangle'],['oval','Oval'],['triangle','Triangle'],['tick','Tick'],['cross','Cross']])shape.add(new Option(label,value));shape.onchange=()=>{if(shape.value)tools.shape(shape.value);};
  const size=create('select',null,'mwPupilTextSize');size.setAttribute('aria-label','Text size');for(const n of [20,30,40,54])size.add(new Option('Text '+n,String(n)));size.value='30';size.onchange=()=>tools.textSize(Number(size.value));
  const moveText=button('mwPupilMoveText','↔ Move text',()=>tools.moveText());
- group.append(moveText,shape,size);
+ group.append(shape,size);
  for(const [key,label] of [['bold','B'],['italic','I'],['underline','U']]){const b=button('mwPupilFormat'+key,label,()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));tools.format(key,on);});b.setAttribute('aria-label',key);b.title=key;b.setAttribute('aria-pressed','false');group.append(b);}
  const ink=create('input',null,'mwPupilInkColour');ink.type='color';ink.value=state.inkColor;ink.title='Ink colour';ink.setAttribute('aria-label','Ink colour');ink.oninput=()=>{state.inkColor=ink.value;};group.append(ink);
  const main=[$('ccMoveZoom'),$('penTool'),$('eraserTool'),$('ccPupilText'),$('undoInk'),$('redoInk'),$('clearInk'),$('mwScrollSheet')];
  for(const n of main)if(n)bar.append(n);
  bar.append(group);
  const width=$('penWidth')?.closest('label');if(width)bar.append(width);
- add($('ccPupilMore'),bar);bar.append(full);
+ const more=$('ccPupilMore');if(more){more.hidden=true;more.style.setProperty('display','none','important');}
+ const picker=create('select',null,'mwPupilMathPicker');picker.setAttribute('aria-label','Maths objects');picker.add(new Option('Maths objects ▾',''));
+ const mathButtons=[...document.querySelectorAll('#ccMathObjects button')];for(const b of mathButtons)picker.add(new Option(b.textContent,b.dataset.mathKind));
+ picker.add(new Option('Move maths object','move'));picker.add(new Option('Remove selected object','remove'));
+ const targets={move:$('ccMathMove'),remove:$('ccMathDelete')};for(const b of mathButtons)targets[b.dataset.mathKind]=b;
+ picker.onchange=()=>{const target=targets[picker.value];if(target&&!target.disabled)target.click();picker.value='';};
+ const updateMath=()=>{for(const option of picker.options)if(option.value)option.disabled=!!targets[option.value]?.disabled;};
+ picker.addEventListener('focus',updateMath);picker.addEventListener('pointerdown',updateMath);
+ const mo=new MutationObserver(updateMath);for(const b of Object.values(targets))if(b)mo.observe(b,{attributes:true,attributeFilter:['disabled']});
+ updateMath();group.append(picker);
  $('ccPupilText').textContent='T Text';$('clearInk').textContent='Clear';$('ccPupilMore').querySelector('summary').textContent='More ▾';
  const monitor=()=>{shape.disabled=Boolean($('ccPupilLine')?.disabled);size.disabled=moveText.disabled=Boolean($('ccPupilText')?.disabled);moveText.setAttribute('aria-pressed',String(tools.mode()==='moveText'));if(tools.mode()!=='line'&&tools.mode()!=='rect')shape.value='';};
  const obs=new MutationObserver(monitor);for(const id of ['penTool','eraserTool','ccPupilLine','ccPupilRect','ccPupilText']){const n=$(id);if(n)obs.observe(n,{attributes:true,attributeFilter:['class','disabled']});}monitor();bar.addEventListener('click',()=>requestAnimationFrame(monitor));
@@ -62,6 +70,7 @@ body.mw-pupil.mw-tablet-layout .boardbar #ccMoveZoom button{min-width:30px!impor
 .mw-tablet-tools select{width:auto;max-width:140px}
 .mw-tablet-tools input[type=color]{width:39px;height:40px;padding:3px;border-radius:7px}
 .mw-tablet-tools button[aria-pressed=true]{background:#175ba5!important;color:#fff!important}
+#mwPupilMathPicker{max-width:140px;width:auto}
 #mwPupilFormatbold{font-weight:900}#mwPupilFormatitalic{font-style:italic}#mwPupilFormatunderline{text-decoration:underline}
 body.mw-pupil.mw-tablet-layout #ccPupilMore .cc-more-content{left:auto!important;right:0!important;width:min(310px,85vw)!important}
 body.mw-pupil.mw-tablet-layout #studentView .boardbar>label:has(#penWidth){display:flex!important;margin:0!important;gap:3px!important}

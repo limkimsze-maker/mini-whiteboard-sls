@@ -43,17 +43,19 @@ function workModel(events,until=Infinity,forcedPage=null){
   else if(e.action==='move'&&objects.has(id)){const item=objects.get(id);item.x=clamp(e.x,0,1000);item.y=clamp(e.y,0,600)}
   else if(e.action==='remove')objects.delete(id);
  }
- return{page:chosen,objects:[...objects.values()],ink};
+ return{page:chosen,objects:[...objects.values()],ink,active:active[chosen-1]};
 }
 function rounded(ctx,x,y,w,h,r){
  const radius=Math.min(r,w/2,h/2);
  ctx.beginPath();ctx.moveTo(x+radius,y);ctx.arcTo(x+w,y,x+w,y+h,radius);ctx.arcTo(x+w,y+h,x,y+h,radius);
  ctx.arcTo(x,y+h,x,y,radius);ctx.arcTo(x,y,x+w,y,radius);ctx.closePath();
 }
+function objectScale(item){return clamp(Number(/-z(\d+)$/.exec(item.id||'')?.[1]||100)/100,.25,4);}
+window.ccMathObjectBounds=item=>{const [w,h]=sizeOf(item.kind),s=objectScale(item);return [w*s,h*s];};
 function drawObject(ctx,item){
  const [w,h]=sizeOf(item.kind);
  const x=clamp(item.x,0,1000),y=clamp(item.y,0,600);
- ctx.save();ctx.lineWidth=2;ctx.strokeStyle=palette.ink;ctx.fillStyle=palette.fill;
+ ctx.save();ctx.translate(x,y);ctx.scale(objectScale(item),objectScale(item));ctx.translate(-x,-y);ctx.lineWidth=2;ctx.strokeStyle=palette.ink;ctx.fillStyle=palette.fill;
  if(item.kind==='counter'){
   ctx.beginPath();ctx.arc(x,y,17,0,Math.PI*2);ctx.fill();ctx.stroke();
   ctx.beginPath();ctx.arc(x-4,y-5,4,0,Math.PI*2);ctx.fillStyle='#8fd6bd';ctx.fill();
@@ -254,7 +256,7 @@ let mathDrag=null;
 function hitObject(point){
  const objects=workModel(state.myEvents,Infinity,currentPage).objects;
  for(const item of objects.slice().reverse()){
-  const [w,h]=sizeOf(item.kind);
+  const [w,h]=window.ccMathObjectBounds(item);
   if(Math.abs(point.x-item.x)<w/2+8&&Math.abs(point.y-item.y)<h/2+8)return item;
  }
  return null;
@@ -337,6 +339,17 @@ addInk=function(event){
  }
  priorAdd(event);
  if(state.role==='student')paintPupilBoard();
+};
+window.ccWorkbookSelectionEdit=()=>isInteractive()&&state.question?.whiteboardEnabled!==false&&!state.question?.explaining;
+window.ccWorkbookSelectionBatch=events=>{
+ if(!window.ccWorkbookSelectionEdit()||!policy.eraser||events.some(e=>!inkAllowed(e)))return 'This tool is restricted by your teacher.';
+ if(state.mode==='live'&&state.ws?.readyState!==1)return 'Reconnect before editing your selection.';
+ if(state.mode==='live'&&state.myEvents.length+events.length>1200)return 'There is not enough drawing history left for this edit.';
+ if(window.ccAnnotationHasMaskedEvents?.(studentCanvas))return 'Your teacher has marked this board. Group edits are unavailable on marked work.';
+ if(state.question?.workspace?.kind==='equalSharing')return 'Use the individual maths tools for this prepared activity.';
+ const previousShape=shapeTool;shapeTool='';
+ try{for(const event of events)addInk(event);}finally{shapeTool=previousShape;}
+ return '';
 };
 function applyPupilPermissions(){
  const keys={pen:['penTool'],eraser:['eraserTool'],shapes:['ccPupilLine','ccPupilRect'],text:['ccPupilText']};

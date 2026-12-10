@@ -59,7 +59,7 @@ function prepareLaunchProjection(){
  if(useInlineProjection()){requestedProjectionView='question';launchProjectionPending=false;lobbyProjectionPending=false;return;}
  requestedProjectionView='question';launchProjectionPending=true;lobbyProjectionPending=false;
  if(projectionWindow&&!projectionWindow.closed)return;
- const url=new URL(location.pathname,location.origin);url.search='?mode=projector&v=20261210screenid2';url.hash='';
+ const url=new URL(location.pathname,location.origin);url.search='?mode=projector&v=20261210selecttool';url.hash='';
  // Open during the launch click, before asynchronous save/room creation loses user activation.
  try{localStorage.removeItem(displayKey);}catch{}
  projectionReady=false;projectionConnected=false;projectionWindow=window.open(url.href,'mw-classroom-display','popup=yes,width=1200,height=820');
@@ -79,7 +79,7 @@ function finishLaunchProjection(){
 function openProjection(action,reuse=false){
  if(!state.room){toast('Start a live class or demo first.');return false;}
  if(reuse&&projectionWindow&&!projectionWindow.closed){pendingProjection=projectionConnected?null:action;if(projectionConnected)action?.();return true;}
- const url=new URL(location.pathname,location.origin);url.search='?mode=projector&v=20261210screenid2';url.hash='';
+ const url=new URL(location.pathname,location.origin);url.search='?mode=projector&v=20261210selecttool';url.hash='';
  launchProjectionPending=false;projectionReady=false;projectionConnected=false;
  projectionWindow=useInlineProjection()?makeInlineProjection(url.href):window.open(url.href,'mw-classroom-display','popup=yes,width=1200,height=820');
  if(!projectionWindow)projectionWindow=makeInlineProjection(url.href);
