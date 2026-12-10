@@ -504,7 +504,7 @@ $('ccReportPrint').onclick=async()=>{
 async function verifyWorkbookWorker(raw){
  const u=new URL(raw);
  if(u.protocol!=='https:'&&u.origin!==location.origin)throw Error('Use the HTTPS URL of your Workbook Worker v12.');
- const response=await fetch(u.origin+'/api/health',{cache:'no-store'});
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);let response;try{response=await fetch(u.origin+'/api/health',{cache:'no-store',signal:controller.signal});}catch(error){throw Error('Classroom server did not respond. Check your internet connection and try Start Class again.');}finally{clearTimeout(timer);}
  if(!response.ok)throw Error('Classroom backend is not reachable.');
  const info=await response.json();
  if(info.version!=='v12')throw Error('This beta requires Maths Workbook Worker v12. Your earlier Worker will not support these tools.');
@@ -512,7 +512,7 @@ async function verifyWorkbookWorker(raw){
 }
 const oldCreate=$('createRoom')?.onclick;
 if(oldCreate)$('createRoom').onclick=async function(){
- try{await verifyWorkbookWorker($('backend').value);return await oldCreate()}catch(error){toast(error.message||String(error))}
+ const button=$('createRoom');button.disabled=true;toast('Connecting to classroom server…');try{await verifyWorkbookWorker($('backend').value);return await oldCreate()}catch(error){toast(error.message||String(error))}finally{button.disabled=false;}
 };
 const oldJoin=$('joinLive')?.onclick;
 if(oldJoin)$('joinLive').onclick=async function(){
