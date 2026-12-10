@@ -259,7 +259,7 @@ if(projector){
  window.MWClassroomUI=Object.freeze({showEditor:()=>setTeacherView('prepare'),showClassroom:()=>setTeacherView('live'),showTeaching:()=>setTeacherView('teach'),refreshTeaching:()=>{questionText($('mwSolveQuestion'),state.question);paintSolution();if(state.question)window.MWLessonDisplay?.mirrorTeaching?.();}});
 }
 function setTeacherView(view){
- if(pupil||projector)return;teacherView=view;document.body.dataset.teacherView=view==='prepare'?'live':view;document.body.dataset.editorOpen=String(view==='prepare');window.dispatchEvent(new CustomEvent('mwTeacherViewChanged',{detail:{view}}));
+ if(pupil||projector)return;teacherView=view;document.body.dataset.teacherView=view==='prepare'?'live':view;document.body.dataset.editorOpen='false';window.dispatchEvent(new CustomEvent('mwTeacherViewChanged',{detail:{view}}));
  for(const key of ['prepare','live','teach'])$('mwView'+key)?.setAttribute('aria-pressed',String(key===(view==='prepare'?'live':view)));
  if(view==='prepare'){$('mwStudioBody').hidden=false;text('mwStudioView','Save lesson');}
  if(view==='teach'){questionText($('mwSolveQuestion'),state.question);paintSolution();}

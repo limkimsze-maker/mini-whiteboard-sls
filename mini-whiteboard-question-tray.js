@@ -206,15 +206,15 @@ function renderEditor(){
  renderImage();renderAnswers();renderReadiness();
 }
 function render(){for(const q of questions){q.whiteboardEnabled=true;q.minutes=lessonMinutes;q.lessonTimerSet=true;}renderSidebar();renderEditor();renderReadiness();}
-function select(id){selected=id;render();scheduleSave();window.dispatchEvent(new Event('mwQuestionSelected'));}
+function select(id){const changed=selected!==id;selected=id;render();if(changed){const editor=studio.querySelector('.mw-question-editor');if(editor)editor.scrollTop=0;}scheduleSave();window.dispatchEvent(new Event('mwQuestionSelected'));}
 function replaceCurrent(q){const index=questions.findIndex(item=>item.id===selected);if(index<0)return;questions[index]=q;render();scheduleSave();}
 function addQuestion(type='mcq'){
  if(questions.length>=MAX){say('A lesson can hold up to 100 questions.');return;}
  const q=model.create(type),index=questions.findIndex(item=>item.id===selected);questions.splice(index<0?questions.length:index+1,0,q);selected=q.id;render();scheduleSave();$('mwPrompt').focus();
 }
-function setView(view,focusEditor=false){selectedView=view;const preparing=view==='prepare';$('mwStudioBody').hidden=!preparing;$('mwStudioView').textContent=preparing?'Done · teach live':'Edit questions';window.dispatchEvent(new CustomEvent('mwStudioViewChanged',{detail:{view}}));if(preparing){const target=focusEditor?studio.querySelector('.mw-question-editor'):studio;if(focusEditor){const heading=$('mwQuestionNumber');heading.tabIndex=-1;heading.focus({preventScroll:true});}target.scrollIntoView({behavior:'smooth',block:'start'});}}
+function setView(view,focusEditor=false){selectedView=view;const preparing=view==='prepare';$('mwStudioBody').hidden=false;$('mwStudioView').textContent=preparing?'Done · teach live':'Edit questions';window.dispatchEvent(new CustomEvent('mwStudioViewChanged',{detail:{view}}));if(preparing){const target=focusEditor?studio.querySelector('.mw-question-editor'):studio;if(focusEditor){const heading=$('mwQuestionNumber');heading.tabIndex=-1;heading.focus({preventScroll:true});}if(!document.body.classList.contains('mw-compact-prepare'))target.scrollIntoView({behavior:'smooth',block:'start'});}}
 function openQuestionEditor(id){if(!loaded||busy||startingClass||pendingPrepared||!questions.some(q=>q.id===id))return;select(id);setView('prepare',true);}
-$('mwStudioView').onclick=()=>{saveNow();setView(selectedView==='prepare'?'live':'prepare');if(selectedView==='live')liveCard.scrollIntoView({behavior:'smooth',block:'center'});};
+$('mwStudioView').onclick=()=>{saveNow();setView(selectedView==='prepare'?'live':'prepare');if(selectedView==='live'&&!document.body.classList.contains('mw-compact-prepare'))liveCard.scrollIntoView({behavior:'smooth',block:'center'});};
 $('mwEditQuestions').onclick=()=>{if($('mwEditQuestions').disabled)return;addQuestion();setView('prepare',true);};
 $('mwLessonName').oninput=event=>{lessonName=event.target.value.slice(0,100);scheduleSave();renderReadiness();};
 $('mwPrompt').oninput=event=>updateQuestion({prompt:event.target.value});

@@ -7,6 +7,13 @@ const css=document.createElement('link');css.rel='stylesheet';css.href='./mini-w
 const shelf=document.createElement('section');shelf.id='mwLessonLibrary';shelf.className='card mw-lesson-library';
 shelf.innerHTML=`<div class="mw-library-head"><div><h2>My lessons</h2><p>Choose a lesson, then launch any question. Your class PIN appears when you launch.</p></div><div class="mw-library-actions"><button class="primary" id="mwCreateLesson" type="button">New lesson</button><details class="mw-import-menu"><summary>Import & examples</summary><div><button id="mwExampleLesson" type="button">Use an example</button><button id="mwOpenLessonLibraryFile" type="button">Open lesson file</button></div></details></div></div><div class="mw-account-bar"><span id="mwAccountStatus">Opening your lessons…</span></div><div class="mw-library-toolbar"><label class="mw-search-label">Find a lesson<select id="mwSavedLessonPicker" disabled><option value="">Opening your lessons…</option></select></label><button id="mwShowDeletedLessons" type="button">Deleted lessons</button></div><p id="mwLessonLibraryStatus" role="status" aria-live="polite"></p><div id="mwLessonCards" class="mw-lesson-cards"></div>`;
 $('mwRoomCard').before(shelf);
+ // A single small lesson-options menu beside the picker; all existing operations stay available.
+ const compactOptions=document.createElement('details');compactOptions.id='mwCompactLessonOptions';compactOptions.className='mw-lesson-more';
+ const compactSummary=document.createElement('summary');compactSummary.textContent='⋯';compactSummary.title='Lesson options';compactSummary.setAttribute('aria-label','Lesson options');
+ const compactMenu=document.createElement('div');compactMenu.id='mwCompactLessonMenu';
+ const common=document.createElement('div');common.className='mw-compact-lesson-common';common.append($('mwCreateLesson'),$('mwExampleLesson'),$('mwOpenLessonLibraryFile'),$('mwShowDeletedLessons'));
+ const itemActions=document.createElement('div');itemActions.id='mwCompactLessonActions';compactMenu.append(common,itemActions);compactOptions.append(compactSummary,compactMenu);shelf.querySelector('.mw-library-toolbar').append(compactOptions);
+ compactMenu.addEventListener('click',event=>{if(event.target.closest('button'))compactOptions.open=false;});
 const dialog=document.createElement('dialog');dialog.id='mwSaveLessonDialog';dialog.className='mw-dialog mw-save-lesson-dialog';dialog.setAttribute('aria-labelledby','mwSaveLessonHeading');
 dialog.innerHTML=`<div class="mw-dialog-head"><h2 id="mwSaveLessonHeading">Save lesson</h2><button id="mwCloseSaveLesson" type="button">Cancel</button></div><form id="mwSaveLessonForm"><label for="mwSavedLessonName">Lesson name</label><input id="mwSavedLessonName" required maxlength="100" autocomplete="off" placeholder="e.g. P3 Fractions · Lesson 1"><p id="mwSaveLessonSummary"></p><label class="mw-download-choice"><input id="mwSaveLessonDownload" type="checkbox"> Download a copy with all pictures and answers</label><p id="mwSaveLessonError" role="alert"></p><button id="mwConfirmSaveLesson" class="primary" type="submit">Save lesson</button></form>`;document.body.append(dialog);
 const history=document.createElement('dialog');history.id='mwLessonHistoryDialog';history.className='mw-dialog';history.setAttribute('aria-labelledby','mwHistoryHeading');history.innerHTML='<div class="mw-dialog-head"><h2 id="mwHistoryHeading">Saved versions</h2><button id="mwCloseHistory" type="button">Close</button></div><p>Restore a saved version as a draft. Your current saved version remains in this history.</p><div id="mwLessonVersions"></div><p id="mwVersionStatus" role="status"></p>';document.body.append(history);
@@ -39,9 +46,16 @@ function date(value){return new Intl.DateTimeFormat('en-SG',{dateStyle:'medium',
 function button(text,fn,cls){const b=document.createElement('button');b.type='button';b.textContent=text;if(cls)b.className=cls;b.onclick=()=>Promise.resolve(fn()).catch(error=>{tell(error.message);setSync(error.message,'warn');});return b;}
 function accountText(){return account?(accountOffline?'Offline — drafts stay on this device until connection returns.':'Private lessons · '+account.label):'Lessons are saved on this device. Download a copy to use on another device.';}
 function render(){
- const root=$('mwLessonCards');root.replaceChildren();
+ const root=$('mwLessonCards');root.replaceChildren();root.hidden=!trash;
+ const item=selected();itemActions.replaceChildren();
+ if(item&&!trash){
+  itemActions.append(button('Save / rename lesson',()=>openSave()),button('Duplicate lesson',()=>duplicate(item)),button('Download a copy',()=>downloadItem(item)));
+  if(item.cloudOwner)itemActions.append(button('Saved versions',()=>showHistory(item)));else if(item.savedCopy)itemActions.append(button('Restore last saved copy',()=>restoreLocal(item)));
+  itemActions.append(button('Move to Deleted lessons',()=>remove(item)));
+ }else if(!trash)itemActions.append(button('Save / name lesson',()=>openSave()));
+ 
  const list=items.filter(x=>visible(x)&&!!x.deletedAt===trash).sort((a,b)=>b.updatedAt-a.updatedAt);
- for(const item of list){
+ for(const item of (trash?list:[])){
   const info=summary(item),card=document.createElement('article');card.className='mw-lesson-tile';card.dataset.selected=String(item.id===activeId);card.dataset.lessonId=item.id;
   const cover=document.createElement('div');cover.className='mw-lesson-cover';const image=item.questions?.find(q=>q.image)?.image||item.cover;
   if(image){const img=new Image();img.src=image;img.alt='';cover.append(img);}else{cover.textContent='✎';cover.setAttribute('aria-hidden','true');}
@@ -58,7 +72,7 @@ function render(){
   }
   card.append(cover,title,description,badge,edited,tools);root.append(card);
  }
- if(!list.length){const empty=document.createElement('p');empty.className='mw-library-empty';empty.textContent=trash?'No deleted lessons.': 'Create a lesson, use an example, or open a lesson file to begin.';root.append(empty);}
+ if(trash&&!list.length){const empty=document.createElement('p');empty.className='mw-library-empty';empty.textContent=trash?'No deleted lessons.': 'Create a lesson, use an example, or open a lesson file to begin.';root.append(empty);}
  $('mwShowDeletedLessons').textContent=trash?'Back to lessons':'Deleted lessons';$('mwCreateLesson').disabled=!ready||saving;$('mwExampleLesson').disabled=!ready||saving;$('mwOpenLessonLibraryFile').disabled=!ready||saving;
  const picker=$('mwSavedLessonPicker'),available=items.filter(x=>visible(x)&&!x.deletedAt).sort((a,b)=>b.updatedAt-a.updatedAt);
  picker.replaceChildren(new Option(trash?'Return to My lessons to choose':available.length?'Choose a saved lesson…':'No saved lessons yet',''));
@@ -99,7 +113,7 @@ async function persist(draft=true){
  const item={...records.record(content,{id:activeId,draft,createdAt:previous?.createdAt}),cloudOwner:previous?.cloudOwner||account?.id||'',cloudRevision:previous?.cloudRevision||0,pendingSync:!!account,mutationId:crypto.randomUUID(),savedCopy:draft?previous?.savedCopy:content,savedFingerprint:draft?previous?.savedFingerprint:fp,deletedAt:null,localChangedAt:Date.now()};
  await write(item);render();setSync(account?'Draft saved on this device · syncing…':draft?'Draft saved on this device':'Lesson saved on this device',account?'':'ok');return sync(item);
 }
-function edit(){ui.showEditor();$('mwQuestionTray').scrollIntoView({behavior:'smooth',block:'start'});render();}
+function edit(){ui.showEditor();render();}
 async function loadItem(item){
  if(item.cloudOwner&&!item.pendingSync&&account){
   try{const result=await api('/api/lessons/'+item.id),content=await hydrate(result.content);const record={...item,...records.record(content,{id:item.id,draft:result.lesson.draft,createdAt:result.lesson.createdAt}),...result.lesson,localChangedAt:result.lesson.updatedAt,cloudOwner:account.id,cloudRevision:result.lesson.revision,pendingSync:false,...(!result.lesson.draft?{savedCopy:content,savedFingerprint:records.fingerprint(content)}:{})};await write(record);return record;}catch(error){if(!item.questions||error.status)throw error;setSync('Offline — opening the copy saved on this device.','warn');}
@@ -108,10 +122,10 @@ async function loadItem(item){
 }
 async function choose(id,preparing=false){
  return enqueue(async()=>{clearTimeout(autosaveTimer);$('mwQuestionTray').inert=true;switching=true;
-  try{if(ready)await persist(true);let item=items.find(x=>x.id===id&&visible(x)&&!x.deletedAt);if(!item)return;tell('Opening “'+item.title+'”…');item=await loadItem(item);await studio.applyLesson(item,'replace',preparing?'prepare':'live');activeId=item.id;await metadata();if(preparing)edit();else{ui.showClassroom();$('mwLessonCard').scrollIntoView({behavior:'smooth',block:'start'});}tell('“'+item.title+'” selected. Choose any ready question and launch.');render();}finally{switching=false;$('mwQuestionTray').inert=false;}
+  try{if(ready)await persist(true);let item=items.find(x=>x.id===id&&visible(x)&&!x.deletedAt);if(!item)return;tell('Opening “'+item.title+'”…');item=await loadItem(item);await studio.applyLesson(item,'replace',preparing?'prepare':'live');activeId=item.id;await metadata();edit();tell('“'+item.title+'” selected. Choose any ready question and launch.');render();}finally{switching=false;$('mwQuestionTray').inert=false;}
  });
 }
-async function newLesson(){return enqueue(async()=>{clearTimeout(autosaveTimer);await persist(true);switching=true;try{await studio.applyLesson({title:'My new lesson',questions:[window.MWQuestionModel.forExport(window.MWQuestionModel.create())]});activeId='';await metadata();edit();$('mwLessonName').focus();$('mwLessonName').select();tell('Name your lesson, then type or paste your first question.');}finally{switching=false;}});}
+async function newLesson(){return enqueue(async()=>{clearTimeout(autosaveTimer);await persist(true);switching=true;try{await studio.applyLesson({title:'My new lesson',questions:[window.MWQuestionModel.forExport(window.MWQuestionModel.create())]});activeId='';await metadata();edit();$('mwPrompt').focus({preventScroll:true});tell('Enter your first question. Use Save lesson to give it a name.');}finally{switching=false;}});}
 function portableDownload(input){const content=records.lesson(input),file={format:'mini-whiteboard-question-tray',version:2,...content},blob=new Blob([JSON.stringify(file,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(content.title.replace(/[^a-zA-Z0-9_-]+/g,'_').slice(0,70)||'Mini_Whiteboard_Lesson')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 async function downloadItem(item){portableDownload(await loadItem(item));tell('Lesson file downloaded with all questions, pictures and answers.');}
 function openSave(launch=false){
@@ -122,7 +136,7 @@ function openSave(launch=false){
 async function save(){
  if(saving)return;const title=$('mwSavedLessonName').value.trim();if(!title){$('mwSaveLessonError').textContent='Give your lesson a name.';return;}
  saving=true;clearTimeout(autosaveTimer);$('mwConfirmSaveLesson').disabled=true;
- try{await enqueue(async()=>{studio.setTitle(title);clearTimeout(autosaveTimer);const item=await persist(false);if(item?.conflict)throw Error('Another device changed this lesson. Cancel and use Lesson options → Duplicate to keep your edits.');if($('mwSaveLessonDownload').checked)portableDownload(studio.getLesson());dialog.close();ui.showClassroom();render();$('mwLessonCard').scrollIntoView({behavior:'smooth',block:'start'});tell('“'+title+'” saved. Select a question and launch whenever you are ready.');if(launchAfterSave){launchAfterSave=false;studio.launchSelected();}});}catch(error){$('mwSaveLessonError').textContent=error.message;}finally{saving=false;$('mwConfirmSaveLesson').disabled=false;render();}
+ try{await enqueue(async()=>{studio.setTitle(title);clearTimeout(autosaveTimer);const item=await persist(false);if(item?.conflict)throw Error('Another device changed this lesson. Cancel and use Lesson options → Duplicate to keep your edits.');if($('mwSaveLessonDownload').checked)portableDownload(studio.getLesson());dialog.close();ui.showClassroom();render();tell('“'+title+'” saved. Select a question and launch whenever you are ready.');if(launchAfterSave){launchAfterSave=false;studio.launchSelected();}});}catch(error){$('mwSaveLessonError').textContent=error.message;}finally{saving=false;$('mwConfirmSaveLesson').disabled=false;render();}
 }
 async function duplicate(item){return enqueue(async()=>{clearTimeout(autosaveTimer);await persist(true);item=await loadItem(items.find(x=>x.id===item.id)||item);const copy={...records.record({...item,title:item.title.slice(0,88)+' (copy)'},{draft:true}),cloudOwner:account?.id||'',cloudRevision:0,pendingSync:!!account,mutationId:crypto.randomUUID(),deletedAt:null};await write(copy);await sync(copy);if(item.conflict){const latest=await api('/api/lessons/'+item.id),content=await hydrate(latest.content);await write({...item,...content,...latest.lesson,cloudRevision:latest.lesson.revision,pendingSync:false,conflict:false,...(!latest.lesson.draft?{savedCopy:content,savedFingerprint:records.fingerprint(content)}:{})});}switching=true;try{await studio.applyLesson(copy);activeId=copy.id;await metadata();edit();tell('Independent copy created. Rename and edit it freely.');}finally{switching=false;}});}
 async function remove(item){return enqueue(async()=>{clearTimeout(autosaveTimer);if(item.id===activeId)await persist(true);item=items.find(x=>x.id===item.id)||item;
