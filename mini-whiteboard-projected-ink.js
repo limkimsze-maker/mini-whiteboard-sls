@@ -111,7 +111,7 @@ function createWorkspace(root,onChange,canEdit){
  const shell=make('div','mw-pupil-workspace'),head=make('div','mw-pupil-workspace-head'),title=make('h2',null,'Pupil’s working'),status=make('p','mw-work-status','Connecting to projector…');status.setAttribute('role','status');
  const btn=(label,action)=>{const b=make('button',null,label);b.type='button';b.onclick=action;return b;};
  const full=btn('Full screen',()=>{if(document.fullscreenElement)document.exitFullscreen?.();else document.documentElement.requestFullscreen?.().catch(()=>{});});
- const close=btn('Back to lesson',()=>{if(projector)(window.MWDisplayHost||window.opener)?.postMessage({type:'mwDisplayClosePupil'},location.origin);else window.dispatchEvent(new Event('mwClosePupilProjection'));});close.className='mw-work-close';close.id=projector?'mwCloseProjectedWork':'mwCloseInkDialog';head.append(title,status,full,close);
+ const close=btn('Back to lesson',()=>{if(projector)(window.MWDisplayHost||window.opener)?.postMessage({type:'mwDisplayClosePupil'},location.origin);else window.dispatchEvent(new Event('mwClosePupilProjection'));});close.className='mw-work-close';close.id=projector?'mwCloseProjectedWork':'mwCloseInkDialog';head.append(title,status,full,close);let revealButton=null;if(!projector){revealButton=btn('Reveal pupil name',()=>window.MWProjectedInk?.toggleName());revealButton.id='mwRevealProjectedPupilName';revealButton.setAttribute('aria-pressed','false');head.insertBefore(revealButton,full);}
  const bar=make('div','mw-pupil-workspace-tools');bar.setAttribute('role','group');bar.setAttribute('aria-label','Annotation tools');
  const split=make('div','mw-work-split'),questionPane=make('section','mw-work-pane'),workPane=make('section','mw-work-pane');
  const questionTitle=make('div','mw-work-pane-head','Question'),workTitle=make('div','mw-work-pane-head'),workingPage=make('span',null,'Working page 1'),answer=make('span','mw-work-answer','Not submitted');workTitle.append(workingPage,answer);
@@ -157,7 +157,7 @@ function createWorkspace(root,onChange,canEdit){
   for(const type of ['pointerup','pointercancel','lostpointercapture'])layer.addEventListener(type,e=>{if(active?.pointer===e.pointerId&&active.layer===layer){active=null;refresh();}});
  }
  bind(qInk,'question');bind(wInk,'work');controls();
- return {load,apply,snapshot,refresh,connected(value){status.textContent=value?'Live · Both screens in sync':'Waiting for projector · You can start annotating';controls();},destroy(){destroyed=true;if(raf)cancelAnimationFrame(raf);}};
+ return {load,apply,snapshot,refresh,setLabel(label,revealed=false){title.textContent=label||'Solution A';if(revealButton){revealButton.textContent=revealed?'Hide pupil name':'Reveal pupil name';revealButton.setAttribute('aria-pressed',String(revealed));}},connected(value){status.textContent=value?'Live · Both screens in sync':'Waiting for projector · You can start annotating';controls();},destroy(){destroyed=true;if(raf)cancelAnimationFrame(raf);}};
 }
 if(projector){
  let display=null;
@@ -168,22 +168,24 @@ if(projector){
   display={token,view,root};view.load(message);view.connected(!!host);
   host?.postMessage({type:'mwProjectedWorkReady',token,id:message.id,questionId:message.question?.id,label:message.label,page:initialPage(message),answer:message.answer,answerFormat:message.answerFormat,events:message.events||[],question:message.question,currentPage:message.currentPage},location.origin);
  }};
- window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==(window.MWDisplayHost||window.opener)||e.data?.type!=='mwProjectionAnnotations'||!display?.root.isConnected||display.root.dataset.projectedPupil!=='true'||e.data.token!==display.token)return;display.view.apply(e.data);});
+ window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==(window.MWDisplayHost||window.opener)||!['mwProjectionAnnotations','mwProjectionPupilLabel'].includes(e.data?.type)||!display?.root.isConnected||display.root.dataset.projectedPupil!=='true'||e.data.token!==display.token)return;if(e.data.type==='mwProjectionPupilLabel'){display.view.setLabel(String(e.data.label||'Solution A').slice(0,150));return;}display.view.apply(e.data);});
  return;
 }
 const dialog=make('dialog','mw-projected-ink-dialog');dialog.id='mwProjectedInkDialog';dialog.setAttribute('aria-label','Teach using projected pupil work');document.body.append(dialog);
-let view=null,token=null,questionId=null,pupilId=null;
+let view=null,token=null,questionId=null,pupilId=null,revealed=false;
+function syncName(){const label=revealed?(state.pupils.get(pupilId)?.name||'Solution A'):'Solution A';view?.setLabel(label,revealed);if(token)window.MWLessonDisplay?.postPupilLabel(token,label);const box=$('showPupilName');if(box)box.checked=revealed;}
 function sendSnapshot(snapshot){if(token&&dialog.open)window.MWLessonDisplay?.postAnnotations(token,snapshot.actions,snapshot.page,snapshot.tools,snapshot.redo);}
 dialog.addEventListener('cancel',e=>{e.preventDefault();window.dispatchEvent(new Event('mwClosePupilProjection'));});
 window.addEventListener('mwProjectedWorkReady',e=>{
  const d=e.detail;if(!dialog.open||!view||!d?.token||d.questionId&&d.questionId!==questionId||d.id&&d.id!==pupilId)return;
- token=d.token;view.load({...d,question:d.question||state.question},false);view.connected(true);sendSnapshot(view.snapshot());
+ token=d.token;view.load({...d,question:d.question||state.question},false);view.connected(true);syncName();sendSnapshot(view.snapshot());
 });
 window.addEventListener('mwProjectedAnnotationInput',e=>{
  const d=e.detail;if(!dialog.open||!view||!token||d?.token!==token)return;view.apply(d);
 });
 window.MWProjectedInk={
- open(){view?.destroy();token=null;questionId=state.question?.id;pupilId=state.selected;const p=state.pupils.get(pupilId),model=window.MWAnswerModel,q=state.question;view=createWorkspace(dialog,sendSnapshot,()=>true);view.load({question:q,events:state.selectedEvents||[],currentPage:p?.currentPage,answer:model?.responseSummary(q,p),answerFormat:model?.parts(q).map(model.responseType).join(' · '),label:document.getElementById('showPupilName')?.checked?p?.name:'Solution A'});view.connected(false);if(!dialog.open)dialog.showModal();},
- close(){view?.destroy();view=null;token=null;if(dialog.open)dialog.close();}
+ toggleName(){if(!dialog.open||!pupilId)return;revealed=!revealed;syncName();},
+ open(){view?.destroy();token=null;revealed=!!$('showPupilName')?.checked;questionId=state.question?.id;pupilId=state.selected;const p=state.pupils.get(pupilId),model=window.MWAnswerModel,q=state.question;view=createWorkspace(dialog,sendSnapshot,()=>true);view.load({question:q,events:state.selectedEvents||[],currentPage:p?.currentPage,answer:model?.responseSummary(q,p),answerFormat:model?.parts(q).map(model.responseType).join(' · '),label:document.getElementById('showPupilName')?.checked?p?.name:'Solution A'});syncName();view.connected(false);if(!dialog.open)dialog.showModal();},
+ close(){view?.destroy();view=null;token=null;revealed=false;const box=$('showPupilName');if(box)box.checked=false;if(dialog.open)dialog.close();}
 };
 })();
