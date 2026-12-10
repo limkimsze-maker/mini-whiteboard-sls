@@ -223,13 +223,13 @@ function teachAnytime(){
  $('mwFlowExplain').click();updatePrimary();
 }
 function projectPupilNow(id){
- if(!state.question||!state.pupils.has(id)||!(state.mode==='demo'||state.mode==='live'&&state.ws?.readyState===1))return;
+ if(!state.question||!state.pupils.has(id)){toast('Select a pupil with an active question first.');return;}if(!(state.mode==='demo'||state.mode==='live'&&state.ws?.readyState===1)){toast('Reconnect to your classroom before projecting pupil work.');return;}
  const origin=projectedFrom??step;
  if(projectedFrom!==null){window.MWProjectedInk?.close();projectedFrom=null;}
  selectPupil(id);
  if(step===1){focusId=id;syncPupilWorkspace();}
  if(![1,2].includes(step))openStep(state.question.explaining?2:1);
- if(window.MWLessonDisplay.projectPupil()){projectedFrom=origin;window.MWProjectedInk?.open();updatePrimary();}
+ if(window.MWLessonDisplay.projectPupil()){projectedFrom=origin;window.MWProjectedInk?.open();updatePrimary();}else toast('Unable to open pupil projection. Try the projector shortcut, then Project again.');
 }
 window.MWProjectPupilNow=projectPupilNow;
 function togglePupilProjection(){if(projectedFrom!==null){closePupilProjection();return;}projectPupilNow(state.selected);}
