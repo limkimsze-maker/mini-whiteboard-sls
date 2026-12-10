@@ -409,6 +409,21 @@ document.addEventListener('DOMContentLoaded',function(){
  }
 });
 </script>
+<style id="mwTeachingPupilList">
+/* The inspector displays the working sheet. The roster only needs the response. */
+#mwStepPanel2 #mwMonitor #pupilGrid .cc-ink-thumb,
+#mwStepPanel2 #mwMonitor button[title="Switch between all-pupil overview and larger handwriting previews"] {
+  display: none !important;
+}
+#mwStepPanel2 #mwMonitor #pupilGrid .mw-pupil-project-card > .pupil {
+  height: auto !important;
+  min-height: 0 !important;
+}
+/* Keep the pupil tile below its sibling Project button during hover and focus. */
+#mwMonitor #pupilGrid .mw-pupil-project-card > .pupil:is(:hover, :focus, :focus-within) {
+  z-index: 0;
+}
+</style>
 </body>
 </html>
 
