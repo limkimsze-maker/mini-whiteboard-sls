@@ -143,8 +143,8 @@ function changeMode(next){
  highlighter.setAttribute('aria-pressed',String(mode==='highlighter'));
  canvas.style.cursor=mode==='text'?'text':'crosshair';
 }
-$('penTool').addEventListener('click',()=>{mode='pen';hideTextBox();syncModes()});
-$('eraserTool').addEventListener('click',()=>{mode='eraser';hideTextBox();syncModes()});
+$('penTool').addEventListener('click',()=>{if(mode==='highlighter'&&drawing){drawing=null;drawCommands(canvas,state.myEvents);}mode='pen';hideTextBox();syncModes()});
+$('eraserTool').addEventListener('click',()=>{if(mode==='highlighter'&&drawing){drawing=null;drawCommands(canvas,state.myEvents);}mode='eraser';hideTextBox();syncModes()});
 for(const b of document.querySelectorAll('#studentView [data-ink]'))b.addEventListener('click',()=>{mode='pen';hideTextBox();syncModes()});
 function syncModes(){
  for(const e of [line,rect,type])e.classList.remove('cc-tool-on');
@@ -154,7 +154,7 @@ function syncModes(){
 line.onclick=()=>{shapeKind='line';changeMode('line');more.open=false};
 rect.onclick=()=>{shapeKind='rectangle';changeMode('rect');more.open=false};
 type.onclick=()=>{changeMode('text');more.open=false};
-function exitHighlighter(){if(mode==='highlighter'){mode='pen';syncModes();}}
+function exitHighlighter(){if(mode==='highlighter'){mode='pen';drawing=null;syncModes();drawCommands(canvas,state.myEvents);}}
 highlighter.onclick=()=>{if(highlighter.disabled)return;if(mode==='highlighter'){$('penTool').click();return;}if(!window.ccWorkbookSelectionEdit?.()){toast('Wait for your teacher to resume working.');return;}$('penTool').click();changeMode('highlighter');};
 bar.addEventListener('click',e=>{if(e.target.closest('#mwScrollSheet'))exitHighlighter();},true);
 gridButton.onclick=()=>{gridOn=!gridOn;stage.classList.toggle('cc-show-grid',gridOn);gridButton.textContent=gridOn?'▦ Grid: On':'▦ Grid: Off';gridButton.setAttribute('aria-pressed',String(gridOn))};
@@ -188,9 +188,15 @@ function shapeEvent(first,last){
  // straight-segment geometry (including sampled ovals), not freehand ink.
  return{op:'stroke',pts,tool:kind==='line'?'line':'rectangle',color:state.inkColor,width:state.inkWidth,at:eventTime()};
 }
+function highlightEvent(gesture){
+ const pts=gesture.points,step=Math.max(1,Math.ceil(pts.length/349));
+ const sampled=pts.filter((_,i)=>i%step===0);if(sampled.at(-1)!==pts.at(-1))sampled.push(pts.at(-1));
+ return{op:'stroke',pts:sampled,color:'#fff100',width:30,page:gesture.page,at:eventTime()};
+}
+function appendHighlightPoint(gesture,e){const p=coords(e),last=gesture.points.at(-1);if(!last||Math.hypot(p.x-last[0],p.y-last[1])>=.5)gesture.points.push([p.x,p.y]);}
 function preview(){
  if(!drawing)return;
- drawCommands(canvas,[...state.myEvents,shapeEvent(drawing.start,drawing.end)]);
+ drawCommands(canvas,[...state.myEvents,drawing.kind==='highlighter'?highlightEvent(drawing):shapeEvent(drawing.start,drawing.end)]);
 }
 function hideTextBox(){typeBox.hidden=true;txtPoint=null}
 function showText(e){
@@ -204,7 +210,14 @@ function showText(e){
 function stopEvent(e){e.preventDefault();e.stopImmediatePropagation()}
 canvas.addEventListener('pointerdown',e=>{
  if(e.button!==0&&e.pointerType==='mouse')return;
- if(mode==='pen'||mode==='eraser'||mode==='highlighter'){e.preventDefault();return}
+ if(mode==='highlighter'){
+  // Own the complete gesture, rather than relying on the legacy pen listener.
+  stopEvent(e);
+  if(highlighter.disabled||!window.ccWorkbookSelectionEdit?.()||drawing||e.isPrimary===false||(e.pointerType==='touch'&&Math.max(e.width||0,e.height||0)>42))return;
+  const p=coords(e);drawing={kind:'highlighter',id:e.pointerId,page:window.ccWorkbookCurrentPage?.()||1,points:[[p.x,p.y]]};
+  try{canvas.setPointerCapture(e.pointerId)}catch{}preview();return;
+ }
+ if(mode==='pen'||mode==='eraser'){e.preventDefault();return}
  stopEvent(e);
  if(!state.question){toast('Wait for the teacher to launch a question.');return}
  if(mode==='text'){showText(e);return}
@@ -217,12 +230,13 @@ canvas.addEventListener('pointerdown',e=>{
 canvas.addEventListener('pointermove',e=>{
  if(movingText?.id===e.pointerId){stopEvent(e);const p=coords(e),t=movingText.event;drawCommands(canvas,[...state.myEvents,{...t,x:Math.max(0,Math.min(980,t.x+p.x-movingText.point.x)),y:Math.max(20,Math.min(594,t.y+p.y-movingText.point.y)),page:movingText.page}]);return;}
  if(!drawing||drawing.id!==e.pointerId)return;
- stopEvent(e);drawing.end=coords(e);preview();
+ stopEvent(e);if(drawing.kind==='highlighter'){appendHighlightPoint(drawing,e);preview();return;}drawing.end=coords(e);preview();
 },true);
 canvas.addEventListener('pointerup',e=>{
  if(movingText?.id===e.pointerId){stopEvent(e);const p=coords(e),m=movingText,t=m.event;movingText=null;addInk({...t,x:Math.max(0,Math.min(980,t.x+p.x-m.point.x)),y:Math.max(20,Math.min(594,t.y+p.y-m.point.y)),page:m.page,at:eventTime()});return;}
  if(!drawing||drawing.id!==e.pointerId)return;
  stopEvent(e);
+ if(drawing.kind==='highlighter'){const gesture=drawing;appendHighlightPoint(gesture,e);drawing=null;if(!highlighter.disabled&&window.ccWorkbookSelectionEdit?.())addInk(highlightEvent(gesture));else drawCommands(canvas,state.myEvents);return;}
  drawing.end=coords(e);const first=drawing.start,last=drawing.end;
  const next=shapeEvent(first,last);drawing=null;
  if(Math.hypot(first.x-last.x,first.y-last.y)>=5)addInk(next);
