@@ -24,7 +24,7 @@ function updateProgress(data){
  showButton.textContent=data.finished?'Show cumulative podium':'Finish lesson · podium';
 }
 function show(data){
- if(!data||!Array.isArray(data.groups))return;if(pupil&&state.question?.screenMode!=='devices')return;podium=data;screen.hidden=false;if(projector||!pupil){document.body.classList.remove('mw-show-podium');const target=projector?$('projectionStage'):$('mwCumulativePodium');if(target)target.append(screen);}else document.body.classList.add('mw-show-podium');$('mwPodiumHeading').textContent=data.complete?'Final podium':'Cumulative podium';$('mwPodiumLesson').textContent=data.title+' · '+(data.finishedQuestions||data.total)+' of '+(data.lessonQuestions||data.total)+' questions completed';
+ if(!data||!Array.isArray(data.groups))return;podium=data;screen.hidden=false;if(projector||!pupil){document.body.classList.remove('mw-show-podium');const target=projector?$('projectionStage'):$('mwCumulativePodium');if(target)target.append(screen);}else {document.body.classList.add('mw-show-podium');renderPupilAnswer();}$('mwPodiumHeading').textContent=data.complete?'Final podium':'Cumulative podium';$('mwPodiumLesson').textContent=data.title+' · '+(data.finishedQuestions||data.total)+' of '+(data.lessonQuestions||data.total)+' questions completed';
  $('mwPodiumRule').textContent=data.rule+' Tied pupils may share the same podium place.';
  const root=$('mwPodiumPlaces');root.replaceChildren();
  if(!data.participants){const empty=document.createElement('p');empty.className='mw-podium-empty';empty.textContent='The lesson is complete. No pupils joined this round.';root.append(empty);}
@@ -39,6 +39,7 @@ function show(data){
  }
  if(pupil){window.scrollTo({top:0,behavior:'smooth'});$('mwPodiumHeading').focus({preventScroll:true});}window.dispatchEvent(new CustomEvent('mwPodiumUpdated',{detail:data}));
 }
+function renderPupilAnswer(){if(!pupil)return;let answer=$('mwPodiumAnswer');if(!answer){answer=document.createElement('p');answer.id='mwPodiumAnswer';answer.style.cssText='background:#fff4c2;border:2px solid #d6a900;border-radius:12px;padding:16px;font-size:24px;font-weight:800;white-space:pre-wrap;overflow-wrap:anywhere';$('mwPodiumLesson').after(answer);}const q=state.question;const value=q?.feedbackReleased?(q.correctAnswer||''):'';answer.textContent=value?'Correct answer: '+value:'';answer.hidden=!value;}
 function hide(){screen.hidden=true;document.body.classList.remove('mw-show-podium');}
 function demoProgress(){if(!demoRun)return;const count=Object.keys(demoRun.results).length;updateProgress({title:demoRun.title,finished:count,total:demoRun.keys.length,complete:count===demoRun.keys.length,canFinish:count===demoRun.keys.length-1});}
 function finishDemo(){
@@ -51,6 +52,9 @@ handle=function(message){
  previousHandle(message);
  if(message.type==='lessonProgress')updateProgress(message);
  if(message.type==='lessonPodium'){show(message);}
+ if(pupil&&['feedback','feedbackPolicy','feedbackSettings','welcome'].includes(message.type)){if(message.correctAnswer&&state.question?.feedbackReleased&&message.questionId===state.question.id)state.question.correctAnswer=message.correctAnswer;renderPupilAnswer();}
+ if(pupil&&message.type==='question'){podium=null;hide();}
+ if(!pupil&&!projector&&state.mode==='live'&&message.type==='feedbackSettings'&&message.released&&state.question?.id===message.questionId)send({type:'showLessonPodium'});
  if(projector&&['question','projectQuestion','feedbackPolicy'].includes(message.type)&&podium&&screen.hidden===false&&!$('projectionStage').contains(screen))$('projectionStage').append(screen);
  if(message.type==='lessonPodiumClosed')hide();
  if(message.type==='lessonCleared'||message.type==='roomEnded'){progress=null;podium=null;updateProgress(null);hide();}
