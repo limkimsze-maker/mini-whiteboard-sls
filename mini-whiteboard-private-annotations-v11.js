@@ -130,6 +130,7 @@ for(const [id,label] of toolDefs){
  toolRow.append(b);tools.set(id,b);
 }
 const highlightPicker=document.createElement('select');highlightPicker.setAttribute('aria-label','Highlighter colour');highlightPicker.innerHTML=window.MWAnnotationUI.options();highlightPicker.onchange=()=>{highlightColour=highlightPicker.value;tool='highlighter';renderToolbar();};tools.get('highlighter').after(highlightPicker);
+const extraActions=toolRow.nextElementSibling;if(extraActions?.classList.contains('cc-ann-actions')){toolRow.append(...extraActions.children);extraActions.remove();}
 const notice=$('ccAnnNotice');
 function tell(message){notice.textContent=message;notice.hidden=false}
 const tcWrap=document.createElement('div');tcWrap.id='ccTeacherCanvasWrap';tcWrap.style.cssText='position:relative;width:100%;line-height:0';
