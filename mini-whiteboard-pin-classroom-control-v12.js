@@ -94,7 +94,7 @@ copyLink.onclick=async()=>{
  let worker;
  try{const u=new URL(address);if((u.protocol!=='https:'&&u.origin!==location.origin)||u.username||u.password)throw Error('bad');worker=u.origin}
  catch{toast('Set your classroom Worker address in the teacher setup first.');return}
- const url=new URL(pupilPage,location.href);url.searchParams.set('v','20261210screenid2');
+ const url=new URL(pupilPage,'https://limkimsze-maker.github.io/mini-whiteboard-sls/');url.searchParams.set('v','20261210androidshapes');
  if((window.MINI_WHITEBOARD_WORKER_URL||'').replace(/\/$/,'')!==worker)url.searchParams.set('worker',worker);
  try{await navigator.clipboard.writeText(url.href);toast('Pupil link copied. Pupils enter the 4-digit PIN and their names.')}
  catch{window.prompt('Copy this pupil link:',url.href)}
