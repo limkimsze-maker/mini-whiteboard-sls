@@ -119,13 +119,14 @@ if(projector){
   if(state.mode!=='demo')return;state.projectionView=event.data.projectionView||state.projectionView||'question';state.question=event.data.question;solutionQuestion=state.question?.id;solution=event.data.events||[];renderProjection('forced');
  });
 }else if(pupil){
- const canvas=$('studentCanvas');canvas.height=1800;canvas.setAttribute('aria-label','Your long working sheet. Write or draw, and scroll down for more space.');
+ const canvas=$('studentCanvas');canvas.height=600;canvas.setAttribute('aria-label','Your working sheet. Add Middle or Bottom for more space.');
  const stage=$('ccPupilStage'),activity=$('studentActivity');
  const shared=make('section','mw-shared-solution');shared.id='mwSharedSolution';shared.hidden=true;shared.setAttribute('aria-label','Teacher’s live explanation');const sharedHeading=make('h2','','Watch your teacher · Live whiteboard');sharedHeading.style.cssText='margin:0 0 8px;font-size:clamp(16px,3vw,23px);color:#185e97';const sharedQuestion=make('div','mw-solve-question');sharedQuestion.id='mwSharedQuestion';sharedQuestion.hidden=true;const sharedCanvas=make('canvas');sharedCanvas.id='mwSharedSolutionCanvas';sharedCanvas.width=1000;sharedCanvas.height=600;sharedCanvas.setAttribute('aria-label','Teacher’s live whiteboard');shared.append(sharedHeading,sharedQuestion,sharedCanvas);activity.querySelector('.studentWork').before(shared);let sharedId='',lastTeachingPhase='';
  const segment=document.createElement('canvas');segment.width=1000;segment.height=600;
- const sheet={pages:3,get height(){return this.pages*600;},point(event){
+ const sheet={pages:1,get height(){return this.pages*600;},point(event){
   const r=canvas.getBoundingClientRect();return{x:Math.max(0,Math.min(1000,(event.clientX-r.left)/r.width*1000)),y:Math.max(0,Math.min(600,(event.clientY-r.top)/r.height*this.height-(window.ccWorkbookCurrentPage()-1)*600))};
  },render(events,until=Infinity,partial){
+  if(window.mwPupilWorkingSpaces)window.mwPupilWorkingSpaces.sync(events);
   const c=canvas.getContext('2d');c.setTransform(1,0,0,1,0,0);c.fillStyle='#fff';c.fillRect(0,0,1000,this.height);
   const filtered=window.ccAnnotationFilterEvents?.(canvas,events)||events;
   const list=(filtered||[]).map((e,i)=>i===filtered.length-1&&e.op==='stroke'&&e.page===undefined?{...e,page:window.ccWorkbookCurrentPage()}:e);
@@ -133,9 +134,23 @@ if(projector){
   return window.ccMathWorkbookModel(list,until,window.ccWorkbookCurrentPage());
  }};
  window.mwContinuousSheet=sheet;
- const overlay=$('ccPupilTeacherFeedbackOverlay');if(overlay)overlay.height=1800;
- const heading=make('div','mw-work-heading');heading.innerHTML='<div><span class="mw-work-icon" aria-hidden="true">✎</span><h2>My working</h2><p>Show how you worked it out. Scroll down for more space.</p></div><span class="mw-live-note">Your teacher can see your thinking live</span>';
+ const overlay=$('ccPupilTeacherFeedbackOverlay');if(overlay)overlay.height=600;
+ const heading=make('div','mw-work-heading');heading.innerHTML='<div><span class="mw-work-icon" aria-hidden="true">✎</span><h2>My working</h2><p>Show how you worked it out. Add more space when needed.</p></div><span class="mw-live-note">Your teacher can see your thinking live</span>';
  const board=canvas.closest('.card');board.before(heading);
+ const spaces=make('div','mw-working-spaces');spaces.id='mwWorkingSpaces';spaces.setAttribute('aria-label','Working spaces');heading.append(spaces);
+ const spaceNames=['Top','Middle','Bottom'];let spaceKey='',spaceCount=1,spacesAllowed=true;
+ const spaceButtons=spaceNames.map((name,i)=>{const b=button('mwWorkingSpace'+(i+1),name,()=>{if(!state.question)return;const page=i+1;if(page>spaceCount){if(!spacesAllowed||page!==spaceCount+1)return;ensureSpace(page);sheet.render(state.myEvents);}navigateSpace(page);});spaces.append(b);return b;});
+ function workingKey(){return state.question?.id?'mwWorkingSpaces:v1:'+String(state.room||'demo')+':'+String(state.studentId||'local')+':'+state.question.id:'';}
+ function refreshSpaces(){for(const [i,b] of spaceButtons.entries()){const page=i+1;b.hidden=!state.question||page>spaceCount+1||page>1&&!spacesAllowed;b.disabled=page>spaceCount&&!spacesAllowed;b.textContent=page<=spaceCount?spaceNames[i]:'+ '+spaceNames[i];b.title=page<=spaceCount?'Go to '+spaceNames[i]+' working space':'Add '+spaceNames[i]+' working space';b.dataset.add=String(page>spaceCount);}}
+ function sizeSpaces(){const n=spacesAllowed?spaceCount:1;if(sheet.pages!==n||canvas.height!==n*600){sheet.pages=n;canvas.height=sheet.height;canvas.style.aspectRatio='1000 / '+sheet.height;const layer=$('ccPupilTeacherFeedbackOverlay');if(layer){layer.height=sheet.height;requestAnimationFrame(()=>window.ccAnnotationRefreshPupil?.());}if(window.ccWorkbookCurrentPage()>n)window.ccWorkbookGotoPage(n);}else canvas.style.aspectRatio='1000 / '+sheet.height;refreshSpaces();}
+ function syncSpaces(events){const key=workingKey();if(key!==spaceKey){spaceKey=key;spaceCount=1;try{spaceCount=Math.max(1,Math.min(3,Number(sessionStorage.getItem(key))||1));}catch{}if($('ccZoomViewport'))$('ccZoomViewport').scrollTop=0;}const used=(Array.isArray(events)?events:[]).reduce((n,e)=>Math.max(n,Math.min(3,Number(e.page)||1)),1);if(used>spaceCount){spaceCount=used;saveSpaces();}sizeSpaces();}
+ function saveSpaces(){if(spaceKey)try{sessionStorage.setItem(spaceKey,String(spaceCount));}catch{}}
+ function ensureSpace(page){syncSpaces(state.myEvents);if(!spacesAllowed)return;const n=Math.max(1,Math.min(3,Number(page)||1));if(n>spaceCount){spaceCount=n;saveSpaces();sizeSpaces();sheet.render(state.myEvents);}}
+ function navigateSpace(page){window.ccWorkbookGotoPage(page);requestAnimationFrame(()=>{const view=$('ccZoomViewport');if(view)view.scrollTop=(page-1)*canvas.offsetHeight/sheet.pages;});}
+ window.mwPupilWorkingSpaces={sync:syncSpaces,ensure:ensureSpace,setAllowed(value){spacesAllowed=value;syncSpaces(state.myEvents);sheet.render(state.myEvents);}};
+ const spaceStyle=document.createElement('style');spaceStyle.textContent='.mw-working-spaces{display:flex;align-items:center;gap:4px;flex-wrap:wrap;flex:none}.mw-working-spaces button{font-size:12px!important;min-height:34px;padding:5px 9px!important;white-space:nowrap}.mw-working-spaces button[data-add="true"]{background:#e5f3ff!important;border:1px solid #7da9cb!important;color:#124d7d!important;font-weight:700}.mw-work-heading:has(.mw-working-spaces){flex-wrap:wrap;gap:4px!important}.mw-working-spaces button[hidden]{display:none!important}';document.head.append(spaceStyle);
+ syncSpaces(state.myEvents);
+
  const pages=$('ccStudentPages');pages.hidden=true;$('ccWorkbookStatus').hidden=true;
  const math=$('ccMathPalette');const more=$('ccPupilMore');if(math&&more)more.querySelector('.cc-more-content').append(math);
  const sizes=$('ccPupilSizes');if(sizes&&more)more.querySelector('.cc-more-content').prepend(sizes);
@@ -175,7 +190,7 @@ if(projector){
  },true);
  for(const kind of ['pointerup','pointercancel'])activity.addEventListener(kind,event=>{gesturePage=0;if(scrollMode&&event.target===canvas){event.stopImmediatePropagation();scrollGesture=null;}},true);
  window.mwUpdatePupil=()=>{
-  const q=state.question,answerOnly=q?.whiteboardEnabled===false;const teaching=!!q&&(q.explaining||q.feedbackReleased);shared.hidden=!teaching;if(teaching){if(sharedId!==q.id){sharedId=q.id;questionText(sharedQuestion,q);}paintSolution();}const phase=teaching?q.id+':'+(q.explaining?'teach':'reveal'):'';if(phase!==lastTeachingPhase){lastTeachingPhase=phase;if(q?.explaining)requestAnimationFrame(()=>{if(state.question?.id===q.id&&state.question.explaining&&!shared.hidden)shared.scrollIntoView({block:'start',behavior:'auto'});});}
+  syncSpaces(state.myEvents);const q=state.question,answerOnly=q?.whiteboardEnabled===false;const teaching=!!q&&(q.explaining||q.feedbackReleased);shared.hidden=!teaching;if(teaching){if(sharedId!==q.id){sharedId=q.id;questionText(sharedQuestion,q);}paintSolution();}const phase=teaching?q.id+':'+(q.explaining?'teach':'reveal'):'';if(phase!==lastTeachingPhase){lastTeachingPhase=phase;if(q?.explaining)requestAnimationFrame(()=>{if(state.question?.id===q.id&&state.question.explaining&&!shared.hidden)shared.scrollIntoView({block:'start',behavior:'auto'});});}
   const board=activity.querySelector('.studentBoard');board.hidden=answerOnly;board.inert=answerOnly;
   const firstStep=steps.firstElementChild;if(firstStep.textContent!==(answerOnly?'Read question':'Work it out'))firstStep.textContent=answerOnly?'Read question':'Work it out';
   if(answerOnly){const hiddenMessage=$('studentQuestion').querySelector('.hiddenFromPupils');if(hiddenMessage&&hiddenMessage.textContent.includes('Use your whiteboard'))hiddenMessage.textContent='Look at the projector for the question, then submit your answer.';}
@@ -303,7 +318,7 @@ handle=function(message){
   window.mwPupilRound=state.question?.retryRound||0;
   if(['answerReceipt','feedback'].includes(message.type)&&message.questionId===state.question?.id){answerReceived=true;}
   if(message.type==='toolPolicy'||message.type==='welcome'){
-   const allowed=message.toolPolicy?.pages!==false,sheet=window.mwContinuousSheet;sheet.pages=allowed?3:1;const canvas=$('studentCanvas');canvas.height=sheet.height;canvas.style.aspectRatio='1000 / '+sheet.height;const overlay=$('ccPupilTeacherFeedbackOverlay');if(overlay)overlay.height=sheet.height;sheet.render(state.myEvents);
+   window.mwPupilWorkingSpaces?.setAllowed(message.toolPolicy?.pages!==false);
   }
   window.mwUpdatePupil?.();if(message.type==='teachingPreview'&&message.questionId===state.question?.id)paintSolution(message.event);
  }else if(projector){

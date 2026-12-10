@@ -286,6 +286,7 @@ function paintPupilLayer(){
  pupilFeedbackStatus.hidden=!(record.marks?.length||record.masked?.length);
  if(!pupilFeedbackStatus.hidden)pupilFeedbackStatus.textContent='Private feedback from your teacher · Red/blue marks are teacher annotations. Your original writing is preserved.';
 }
+window.ccAnnotationRefreshPupil=paintPupilLayer;
 function paintAll(){
  if(state.role==='teacher'&&state.selected){
   // Redraw the working itself after a reversible erase mask.

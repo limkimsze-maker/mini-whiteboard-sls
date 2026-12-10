@@ -149,6 +149,7 @@ function studentControls(){
  const ready=state.role==='student'&&state.mode!=='none';
  const allowed=ready&&pupilPolicy.canReply&&pupilPolicy.messagesEnabled!==false&&(state.mode==='demo'||state.ws?.readyState===1);
  $('ccStudentChatText').disabled=!allowed;$('ccStudentChatSend').disabled=!allowed;
+ messageSummary.textContent=pupilPolicy.messagesEnabled===false?'✉ Chat paused':'✉ Message teacher';
  $('ccStudentChatInfo').textContent=!ready?'Join a classroom to receive a private note.':!pupilPolicy.messagesEnabled?'Teacher has paused private messaging.':!pupilPolicy.canReply?'Teacher has temporarily disabled pupil replies. You can still read earlier notes.':'You can message your teacher at any time. Only your teacher can read it.';
  paintThread($('ccStudentThread'),id?chatList(id):[],true);
 }
@@ -192,7 +193,7 @@ $('ccTeacherChatSend').onclick=()=>{
 };
 $('ccTeacherChatText').addEventListener('keydown',e=>sendOnEnter(e,$('ccTeacherChatSend')));
 $('ccStudentChatSend').onclick=()=>{
- const text=safeInput($('ccStudentChatText').value);if(!text||!pupilPolicy.canReply)return;
+ const text=safeInput($('ccStudentChatText').value);if(!text||!pupilPolicy.canReply||pupilPolicy.messagesEnabled===false)return;
  if(state.mode==='live'){
   if(state.ws?.readyState!==1)return;
   send({type:'chatReply',text});$('ccStudentChatText').value='';

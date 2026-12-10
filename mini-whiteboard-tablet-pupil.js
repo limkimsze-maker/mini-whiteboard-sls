@@ -92,7 +92,7 @@ body.mw-pupil.mw-tablet-layout .studentBoard>.card{display:flex;flex-direction:c
 body.mw-pupil.mw-tablet-layout .mw-work-heading{margin:0!important;padding:5px 10px!important;min-height:35px;background:#eaf2f8;display:flex!important;justify-content:space-between}
 body.mw-pupil.mw-tablet-layout .mw-work-heading h2{font-size:15px!important;text-transform:uppercase;letter-spacing:.04em}
 body.mw-pupil.mw-tablet-layout #ccZoomViewport{height:var(--mw-tablet-board-h,340px)!important;max-height:none!important;min-height:200px!important;flex:none!important;border:none!important;overflow:auto!important;scrollbar-width:thin}
-body.mw-pupil.mw-tablet-layout #ccPupilStage #studentCanvas{aspect-ratio:1000/1800!important;height:auto!important;max-height:none!important}
+body.mw-pupil.mw-tablet-layout #ccPupilStage #studentCanvas{aspect-ratio:auto!important;height:auto!important;max-height:none!important}
 body.mw-pupil.mw-tablet-layout #mwHumanTool,body.mw-pupil.mw-tablet-layout #ccMoveHint{display:none!important}
 body.mw-pupil.mw-tablet-layout .studentBoard #ccWorkbookStatus,body.mw-pupil.mw-tablet-layout .studentBoard #ccStudentPages{display:none!important}
 body.mw-pupil.mw-tablet-layout .studentWork.mw-tablet-full{grid-template-columns:minmax(0,1fr)!important}

@@ -145,6 +145,9 @@ function drawLog(){
 }
 function fit(){if(!grid.clientWidth||!grid.clientHeight)return;const cols=innerWidth<880?Math.min(9,Math.max(3,Math.floor(grid.clientWidth/82))):9;const max=Math.floor((grid.clientWidth-12-(cols-1)*6)/cols);const height=innerWidth<880?max:Math.floor((grid.clientHeight-12-24)/5);const size=Math.max(48,Math.min(max,height,132));grid.style.setProperty('--mw-cols',cols);grid.style.setProperty('--mw-tile',size+'px');}
 if(window.ResizeObserver)new ResizeObserver(fit).observe(grid);window.addEventListener('resize',fit);
+const chatSwitch=btn('Chat: ON',()=>{$('ccMessagesEnabled')?.click();refreshChatSwitch();});chatSwitch.id='mwClassChatSwitch';chatSwitch.title='Turn private chat on or off for the whole class';chatSwitch.setAttribute('aria-label','Turn private chat on or off for all pupils');$('mwFitOptionsToggle')?.before(chatSwitch);
+function refreshChatSwitch(){const control=$('ccMessagesEnabled');chatSwitch.hidden=!state.room;chatSwitch.disabled=!control||control.disabled;const on=!!control?.checked;chatSwitch.textContent=on?'✉ Chat: ON':'✉ Chat: OFF';chatSwitch.setAttribute('aria-pressed',String(on));chatSwitch.style.background=on?'#e4f5ec':'#fff1f1';chatSwitch.style.color=on?'#126044':'#962c35';chatSwitch.style.borderColor=on?'#78b59a':'#d9989c';}
+setInterval(refreshChatSwitch,400);refreshChatSwitch();
 function refresh(){
  const pupils=[...state.pupils.values()].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})).slice(0,45);
  track(pupils);

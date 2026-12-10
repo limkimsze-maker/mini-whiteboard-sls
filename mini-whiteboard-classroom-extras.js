@@ -7,11 +7,11 @@ const button=(id,text,fn)=>{const node=make('button',text);node.type='button';no
 const roundKey=()=>state.question?state.question.id+':'+(state.question.retryRound||0):'';
 const remaining=q=>q?.endsAt?Math.max(0,Math.ceil((q.endsAt-(q.timerPausedAt||Date.now()))/1000)):null;
 const expired=q=>!!q?.endsAt&&!q.timerPausedAt&&remaining(q)===0;
-let paused=false,activeRound='',received=false,result=null,resultSignature='',attention=false,attentionFocus='',annotationRevision=-1,lastTeaching='',lastNoteId='';
+let paused=false,activeRound='',received=false,result=null,resultSignature='',attention=false,attentionFocus='',annotationRevision=-1,lastTeaching='',lastNoteId='',lockedQuestion='';
 let flight=null,flightFrame=0,flightLast=0,flightRunning=false,stars=0;
 const clock=make('section',null,'mw-answer-clock');clock.id='mwAnswerClock';clock.setAttribute('aria-label','Question timer');
 const clockText=make('strong');clockText.id='mwAnswerClockText';const clockHelp=make('span');clockHelp.id='mwAnswerClockHelp';clock.append(clockText,clockHelp);
-let game=null,gameStatus=null,scene=null,flyer=null,starText=null,flightStar=null,play=null,timerMore=null,timerOff=null,resultPanel=null,attentionPanel=null,attentionText=null,attentionResume=null,attentionReply=null;
+let game=null,gameStatus=null,scene=null,flyer=null,starText=null,flightStar=null,play=null,timerMore=null,timerOff=null,resultPanel=null;
 if(pupil){
  resultPanel=make('section',null,'mw-pupil-result');resultPanel.id='mwPupilResult';resultPanel.hidden=true;resultPanel.tabIndex=-1;resultPanel.setAttribute('role','status');resultPanel.setAttribute('aria-live','polite');resultPanel.setAttribute('aria-atomic','true');$('studentActivity').prepend(resultPanel);
  $('studentQuestion').after(clock);
@@ -31,12 +31,6 @@ if(pupil){
  scene.addEventListener('pointerdown',event=>{if(event.button===0){event.preventDefault();fly();}});
  gameStatus=make('p','Tap Start flying. Then tap to lift your little bee.','mw-practice-status');gameStatus.id='mwPracticeStatus';gameStatus.setAttribute('role','status');
  game.append(sign,heading,scene,play,gameStatus,make('small','Just for fun. Stars do not count towards your lesson score. No sound.'));
- attentionPanel=make('section',null,'mw-teacher-attention');attentionPanel.id='mwTeacherAttention';attentionPanel.hidden=true;attentionPanel.setAttribute('role','status');attentionPanel.setAttribute('aria-live','polite');
- attentionPanel.append(make('h2','Your teacher is helping you'));attentionText=make('p');attentionPanel.append(attentionText);
- const attentionActions=make('div',null,'mw-attention-actions');
- attentionReply=button('mwAttentionReply','Read or reply to teacher',()=>{const panel=$('ccPrivateStudent');if($('ccPrivateStudentToggle'))$('ccPrivateStudentToggle').open=true;if(panel)panel.scrollIntoView({block:'center',behavior:'auto'});});attentionReply.hidden=true;
- attentionResume=button('mwAttentionResume','Back to waiting game',()=>{attention=false;attentionFocus='';attentionPanel.hidden=true;update();});attentionResume.hidden=true;
- attentionActions.append(attentionReply,attentionResume);attentionPanel.append(attentionActions);$('studentQuestion').before(attentionPanel);
  $('mwPupilAnswer').after(game);
  $('submitAnswer').addEventListener('click',event=>{if(expired(state.question)){event.preventDefault();event.stopImmediatePropagation();toast('Time is up. Your working is saved. Wait for your teacher.');}},true);
  // The practice is available after a server receipt, never merely after a click.
@@ -64,19 +58,22 @@ function flightTick(now){
  if(flight.x<-8){flight.x=105;flight.starY=20+Math.random()*60;}
  paintFlight();flightFrame=requestAnimationFrame(flightTick);
 }
+function lockKey(){return 'mwTeacherFocus:v1:'+String(state.room||'demo')+':'+String(state.studentId||'local')+':'+String(state.question?.id||'');}
+function lockGame(){if(!state.question)return;lockedQuestion=state.question.id;try{sessionStorage.setItem(lockKey(),'1');}catch{}}
+function gameLocked(){if(!state.question)return false;if(lockedQuestion===state.question.id)return true;try{return sessionStorage.getItem(lockKey())==='1';}catch{return false;}}
 function focusAttention(kind,message,page,point){
  if(!pupil||!state.question)return;
- attention=true;attentionText.textContent=message;attentionPanel.hidden=false;attentionReply.hidden=kind!=='message';
- const q=state.question,focusKey=kind+':'+(page||1);
+ if(kind==='message')lockGame();
+ attention=true;
+ const focusKey=kind+':'+(page||1),changed=attentionFocus!==focusKey;attentionFocus=focusKey;
+ if(kind==='working'&&page)window.mwPupilWorkingSpaces?.ensure(page);
  update();
- // Private help takes priority on this pupil's screen only.
- const board=$('ccZoomViewport')||$('studentCanvas'),canvas=$('studentCanvas');
- if(kind==='working'&&board&&canvas&&page){
-  const pages=window.mwContinuousSheet?.pages||1,localY=Number.isFinite(point)?point:260;
-  const offset=((Math.max(1,page)-1)*600+Math.max(0,Math.min(600,localY)))/(pages*600)*canvas.offsetHeight;
-  if(board!==canvas&&Number.isFinite(offset)&&(offset<board.scrollTop+12||offset>board.scrollTop+board.clientHeight-12))board.scrollTop=Math.max(0,offset-board.clientHeight/2);
- }
- const target=kind==='working'&&board?board:attentionPanel;const rect=target?.getBoundingClientRect();if(attentionFocus!==focusKey||rect&&(rect.bottom<0||rect.top>window.innerHeight)){attentionFocus=focusKey;target?.scrollIntoView({block:'start',behavior:'auto'});}
+ requestAnimationFrame(()=>{
+  if(kind==='message'){document.documentElement.scrollTop=0;return;}
+  const board=$('ccZoomViewport')||$('studentCanvas'),canvas=$('studentCanvas');
+  if(board&&canvas&&page){const pages=window.mwContinuousSheet?.pages||1,localY=Number.isFinite(point)?point:260;const offset=((Math.max(1,page)-1)*600+Math.max(0,Math.min(600,localY)))/(pages*600)*canvas.offsetHeight;if(board!==canvas&&Number.isFinite(offset)&&(offset<board.scrollTop+12||offset>board.scrollTop+board.clientHeight-12))board.scrollTop=Math.max(0,offset-board.clientHeight/2);}
+  const rect=board?.getBoundingClientRect();if(changed||rect&&(rect.bottom<0||rect.top>window.innerHeight))board?.scrollIntoView({block:'nearest',behavior:'auto'});
+ });
 }
 function renderResult(){
  if(!resultPanel)return;
@@ -96,17 +93,17 @@ function renderResult(){
  resultPanel.append(symbol,copy);resultPanel.focus({preventScroll:true});document.documentElement.scrollTop=0;
 }
 function update(){
- const q=state.question,key=roundKey();if(key!==activeRound){activeRound=key;received=false;result=null;attention=false;attentionFocus='';annotationRevision=-1;lastTeaching='';lastNoteId='';if(attentionPanel)attentionPanel.hidden=true;resetFlight();}
+ const q=state.question,key=roundKey();if(key!==activeRound){activeRound=key;received=false;result=null;attention=false;attentionFocus='';annotationRevision=-1;lastTeaching='';lastNoteId='';resetFlight();}
  const seconds=remaining(q),teaching=q?.explaining||q?.feedbackReleased||q?.ended;
  clock.hidden=!q||!pupil&&!!teaching;
  if(!clock.hidden){clock.dataset.expired=String(expired(q));clockText.textContent=seconds===null?'No time limit':expired(q)?'Time is up':(q.timerPausedAt?'Paused · ':'Time left · ')+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');clockHelp.textContent=pupil?q.explaining?'Teacher explaining':q.feedbackReleased?'Answers revealed':q.ended?'Question finished':expired(q)?'Wait for your teacher':seconds===null?'Work at your own pace':'Submit before time is up':expired(q)?'Working is saved. Answers stay hidden until your teacher reveals them.':'The timer starts at launch. You can add time without losing any work.';}
  if(timerMore){const disabled=state.mode==='live'&&state.ws?.readyState!==1;timerMore.disabled=disabled;timerOff.disabled=disabled||seconds===null;}
  if(pupil){
   const takeover=window.ccPupilTeacherTakeoverActive===true;
-  const eligible=!!q&&received&&!teaching&&!paused&&!attention&&!takeover&&(state.mode==='demo'||state.ws?.readyState===1);
+  const eligible=!!q&&received&&!teaching&&!paused&&!attention&&!takeover&&!gameLocked()&&(state.mode==='demo'||state.ws?.readyState===1);
   const wasHidden=game.hidden;game.hidden=!eligible;game.inert=!eligible;document.body.dataset.classroomPhase=!q?'lobby':attention||takeover?'attention':q.explaining?'teach':q.feedbackReleased?'reveal':eligible?'practice':'answer';
   if(!eligible)stopFlight();else if(!flight)resetFlight();
-  if(attentionResume){attentionResume.hidden=!attention||takeover;attentionResume.textContent=q?.explaining?'Back to class explanation':q?.feedbackReleased?'Back to results':received&&!teaching&&!paused?'Back to waiting game':'Back to question';}
+
   if(eligible&&wasHidden)document.documentElement.scrollTop=0;
   const teachKey=q?.explaining&&!attention&&!takeover?key:'';if(teachKey&&teachKey!==lastTeaching){lastTeaching=teachKey;const board=$('mwSharedSolution');if(board){board.hidden=false;board.scrollIntoView({block:'start',behavior:'auto'});}}else if(!teachKey)lastTeaching='';
   if(expired(q)&&!received){$('submitAnswer').disabled=true;if($('mwPupilCompactStatus').textContent!=='Time is up · Wait for your teacher. Your working is saved.')$('mwPupilCompactStatus').textContent='Time is up · Wait for your teacher. Your working is saved.';}
@@ -123,8 +120,9 @@ handle=function(message){
  if(['answerReceipt','feedback'].includes(message.type)&&message.questionId===q?.id)received=true;
  // Handle private teacher events after their dedicated handlers have updated the pupil's own board.
  if(pupil&&q){
+  if(['chatHistory','chatPolicy'].includes(message.type)&&(message.lastTeacherMessageQuestionId===q.id||message.messages?.some(m=>m.role==='teacher'&&Number(m.at)>=Number(q.startedAt))))lockGame();
   if(message.type==='welcome'&&window.ccPupilTeacherTakeoverActive===true)focusAttention('working','Watch your teacher write on your working sheet.');
-  if(message.type==='feedbackPolicy'&&message.questionId===q.id){q.explaining=message.explaining===true;q.feedbackReleased=message.released===true;if(q.explaining){if(window.ccPupilTeacherTakeoverActive!==true){attention=false;attentionFocus='';attentionPanel.hidden=true;}stopFlight();}}
+  if(message.type==='feedbackPolicy'&&message.questionId===q.id){q.explaining=message.explaining===true;q.feedbackReleased=message.released===true;if(q.explaining||q.feedbackReleased){if(window.ccPupilTeacherTakeoverActive!==true){attention=false;attentionFocus='';}stopFlight();}}
   if(message.type==='teacherTakeover'&&message.questionId===q.id&&message.enabled===true)focusAttention('working','Watch your teacher write on your working sheet.');
   if(['teacherWork','teacherWorkPreview'].includes(message.type)&&message.event&&message.questionId===q.id&&message.id===state.studentId){const e=message.event||{};focusAttention('working','Your teacher is writing on your working sheet.',e.page,e.y??e.pts?.at(-1)?.[1]);}
   if(message.type==='annotationState'&&message.questionId===q.id&&message.pupilId===state.studentId){const revision=Number(message.revision)||0;if(revision>annotationRevision&&revision>0){const mark=message.marks?.at(-1)||{};focusAttention('working','Your teacher has marked your working. Look at the feedback.',mark.page,mark.y??mark.pts?.at(-1)?.[1]);}annotationRevision=Math.max(annotationRevision,revision);}
