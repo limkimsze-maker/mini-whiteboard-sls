@@ -244,8 +244,8 @@ if(monitor.querySelector('.legend'))$('pupilGrid').before(monitor.querySelector(
 // One workspace per pupil: preview grid OR the original editable working board and chat.
 const pupilGrid=$('pupilGrid'),chatPanel=$('ccPrivateTeacher'),working=inspect.querySelector('.workingPanel'),chatColumn=working.querySelector('.sidePanel');
 const focusHeader=el('div',null,'mw-pupil-focus-header');
-const inspectBack=button('← All pupils',()=>{focusId=null;syncPupilWorkspace();liveAnswerPane.scrollTop=0;});inspectBack.id='mwInspectBack';
-const focusName=el('h2','Pupil working');focusName.id='mwFocusName';
+const inspectBack=button('← Back to Pupils’ Answers',()=>{focusId=null;syncPupilWorkspace();liveAnswerPane.scrollTop=0;});inspectBack.id='mwInspectBack';inspectBack.style.cssText='font-size:18px!important;font-weight:800;min-height:48px;padding:10px 18px;border-radius:9px';
+const focusName=el('h2','Pupil working');focusName.id='mwFocusName';focusName.style.cssText='background:#ffeb80!important;color:#332600!important;border:2px solid #d6a900;border-radius:9px;padding:8px 16px';
 const focusSignal=el('span','Waiting','mw-pupil-signal');
 const focusAnswer=el('p',null,'mw-focus-answer');
 focusAnswer.hidden=true;
