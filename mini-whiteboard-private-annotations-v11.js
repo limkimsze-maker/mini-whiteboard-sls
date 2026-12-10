@@ -10,7 +10,7 @@ const $=id=>document.getElementById(id);
 const teacherCanvas=$('teacherCanvas'),pupilCanvas=$('studentCanvas');
 if(!teacherCanvas||!pupilCanvas)return;
 const annotated=new Map(), drafts=[];
-let tool='none',color='#c63841',width=5,drag=null,sending=false,dirty=false,seenKey='';
+let highlightColour='#fff100';let tool='none',color='#c63841',width=5,drag=null,sending=false,dirty=false,seenKey='';
 const empty=()=>({marks:[],masked:[],revision:0,updatedAt:0});
 const questionId=()=>String(state.question?.id||'');
 const roomKey=(id,q=questionId())=>q+'|'+String(id||'');
@@ -54,7 +54,7 @@ function drawMark(ctx,mark){
  if(mark.op==='stroke'){
   const pts=mark.pts||[];
   if(!pts.length){ctx.restore();return}
-  ctx.strokeStyle=mark.color||'#c63841';ctx.fillStyle=ctx.strokeStyle;
+  if(window.MWAnnotationUI.isHighlight(mark.color))ctx.globalAlpha=.55;ctx.strokeStyle=mark.color||'#c63841';ctx.fillStyle=ctx.strokeStyle;
   ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=mark.width||5;
   ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);
   if(pts.length===1){ctx.arc(pts[0][0],pts[0][1],ctx.lineWidth/2,0,Math.PI*2);ctx.fill()}
@@ -120,7 +120,7 @@ toolbar.innerHTML='<h3>Private Teacher Annotation</h3><small>Select one pupil to
 teacherCanvas.closest('.boardBox')?.before(toolbar);
 const toolRow=$('ccAnnTools');
 const toolDefs=[
- ['none','👁 Inspect'],['pen','✎ Pen'],['text','T Text box'],
+ ['none','👁 Inspect'],['pen','✎ Pen'],['highlighter','Highlighter'],['text','T Text'],
  ['eraseTeacher','⌫ Erase my mark'],['maskPupil','⌫ Erase pupil stroke'],['restorePupil','↶ Restore pupil stroke']
 ];
 const tools=new Map();
@@ -129,6 +129,7 @@ for(const [id,label] of toolDefs){
  b.dataset.annTool=id;b.setAttribute('aria-pressed','false');b.onclick=()=>{tool=id;renderToolbar()};
  toolRow.append(b);tools.set(id,b);
 }
+const highlightPicker=document.createElement('select');highlightPicker.setAttribute('aria-label','Highlighter colour');highlightPicker.innerHTML=window.MWAnnotationUI.options();highlightPicker.onchange=()=>{highlightColour=highlightPicker.value;tool='highlighter';renderToolbar();};tools.get('highlighter').after(highlightPicker);
 const notice=$('ccAnnNotice');
 function tell(message){notice.textContent=message;notice.hidden=false}
 const tcWrap=document.createElement('div');tcWrap.id='ccTeacherCanvasWrap';tcWrap.style.cssText='position:relative;width:100%;line-height:0';
@@ -235,8 +236,8 @@ teacherOverlay.addEventListener('pointerdown',e=>{
   paintAll();tell(tool==='maskPupil'?'Pupil stroke hidden in draft; the original is still saved.':'Pupil stroke restored in draft.');
   return;
  }
- if(tool==='pen'){
-  drag={id:e.pointerId,mode:'pen',mark:{op:'stroke',id:uid(),page,color,width,pts:[[p.x,p.y]]}};
+ if(tool==='pen'||tool==='highlighter'){
+  drag={id:e.pointerId,mode:'pen',mark:{op:'stroke',id:uid(),page,color:tool==='highlighter'?highlightColour:color,width:tool==='highlighter'?30:width,pts:[[p.x,p.y]]}};
   try{teacherOverlay.setPointerCapture(e.pointerId)}catch(_){}
   paintAll();
  }
@@ -299,7 +300,7 @@ function renderToolbar(){
   b.setAttribute('aria-pressed',String(tool===id));b.disabled=!isTeacher()||sending;
  }
  teacherOverlay.style.pointerEvents=tool==='none'||!isTeacher()?'none':'auto';
- teacherOverlay.style.cursor=tool==='pen'?'crosshair':tool==='text'?'text':tool.includes('Pupil')||tool==='eraseTeacher'?'cell':'default';
+ highlightPicker.disabled=!isTeacher()||sending;teacherOverlay.style.cursor=window.MWAnnotationUI.cursor(tool.includes('Pupil')||tool==='eraseTeacher'?'eraser':tool,highlightColour);
  $('ccAnnSend').disabled=!drafts.length||!canSend();
  $('ccAnnSend').textContent=sending?'Sending…':drafts.length?'Send to pupil ('+drafts.length+')':'Send to pupil';
  $('ccAnnUndoDraft').disabled=!drafts.length||sending;
