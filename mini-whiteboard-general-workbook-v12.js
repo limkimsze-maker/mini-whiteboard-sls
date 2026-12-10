@@ -111,6 +111,17 @@ function drawInk(ctx,e){
  }
  ctx.restore();
 }
+let questionImage=null,questionImageSrc='';
+function paintQuestion(ctx,q){
+ ctx.save();ctx.fillStyle='#17324d';ctx.font='28px system-ui,Arial,sans-serif';ctx.textBaseline='top';
+ const words=String(q.prompt||'').split(/\s+/),lines=[];let line='';
+ for(const word of words){const next=line?line+' '+word:word;if(line&&ctx.measureText(next).width>940){lines.push(line);line=word;}else line=next;}if(line)lines.push(line);
+ const step=Math.min(36,Math.floor((q.image?150:280)/Math.max(1,lines.length)));ctx.font=Math.max(12,step-6)+'px system-ui,Arial,sans-serif';
+ lines.forEach((l,i)=>ctx.fillText(l,30,20+i*step,940));
+ if(q.image){if(questionImageSrc!==q.image){questionImageSrc=q.image;questionImage=new Image();questionImage.onload=()=>{if(state.question?.image===questionImageSrc){window.mwContinuousSheet?.render(state.myEvents);if(document.getElementById('teacherCanvas'))drawCommands(document.getElementById('teacherCanvas'),state.selectedEvents||[]);}};questionImage.src=q.image;}
+ if(questionImage.complete&&questionImage.naturalWidth){const y=30+lines.length*step,ratio=Math.min(940/questionImage.naturalWidth,Math.max(60,440-y)/questionImage.naturalHeight);ctx.drawImage(questionImage,30,y,questionImage.naturalWidth*ratio,questionImage.naturalHeight*ratio);}}
+ ctx.restore();
+}
 function renderWork(canvas,events,until=Infinity,forcedPage=null,partial=null){
  if(!canvas)return;
  if(canvas.id==='studentCanvas'&&window.mwContinuousSheet)return window.mwContinuousSheet.render(events,until,partial);
@@ -118,11 +129,15 @@ function renderWork(canvas,events,until=Infinity,forcedPage=null,partial=null){
  const visibleEvents=window.ccAnnotationFilterEvents?.(canvas,events)||events;
  const model=workModel(visibleEvents,until,forcedPage);
  ctx.setTransform(1,0,0,1,0,0);
- ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+ const q=state.question,questionLayer=model.page===1&&(canvas.dataset.mwQuestionLayer==='true'||canvas.id==='teacherCanvas')&&q&&!q.hidden&&q.visibility!=='projector'&&q.whiteboardEnabled!==false;
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ if(!questionLayer){ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);}
  ctx.save();ctx.scale(canvas.width/1000,canvas.height/600);
  for(const item of model.objects)drawObject(ctx,item);
- for(const event of model.ink)drawInk(ctx,event);
- if(partial?.op==='stroke'&&pageOf(partial)===model.page)drawInk(ctx,partial);
+ const paint=e=>{ctx.save();if(questionLayer&&e.op==='stroke'&&e.color==='#ffffff')ctx.globalCompositeOperation='destination-out';drawInk(ctx,e);ctx.restore();};
+ for(const event of model.ink)paint(event);
+ if(partial?.op==='stroke'&&pageOf(partial)===model.page)paint(partial);
+ if(questionLayer){ctx.globalCompositeOperation='destination-over';paintQuestion(ctx,q);ctx.fillStyle='#fff';ctx.fillRect(0,0,1000,600);}
  ctx.restore();
  return model;
 }
