@@ -26,7 +26,7 @@ if(tools){
  group.append(shape,size);
  for(const [key,label] of [['bold','B'],['italic','I'],['underline','U']]){const b=button('mwPupilFormat'+key,label,()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));tools.format(key,on);});b.setAttribute('aria-label',key);b.title=key;b.setAttribute('aria-pressed','false');group.append(b);}
  const ink=create('input',null,'mwPupilInkColour');ink.type='color';ink.value=state.inkColor;ink.title='Ink colour';ink.setAttribute('aria-label','Ink colour');ink.oninput=()=>{state.inkColor=ink.value;};group.append(ink);
- const main=[$('ccMoveZoom'),$('penTool'),$('eraserTool'),$('ccPupilText'),$('undoInk'),$('redoInk'),$('clearInk'),$('mwScrollSheet')];
+ const main=[$('ccMoveZoom'),$('penTool'),$('ccPupilHighlighter'),$('eraserTool'),$('ccPupilText'),$('undoInk'),$('redoInk'),$('clearInk'),$('mwScrollSheet')];
  for(const n of main)if(n)bar.append(n);
  bar.append(group);
  const width=$('penWidth')?.closest('label');if(width)bar.append(width);
