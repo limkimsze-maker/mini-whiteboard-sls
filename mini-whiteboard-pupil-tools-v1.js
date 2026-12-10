@@ -138,7 +138,7 @@ expand.onclick=()=>{
  expand.setAttribute('aria-pressed',String(expanded));
  if(expanded)student.scrollTop=0;
 };
-bar.append(expand);
+expand.hidden=true;expand.style.setProperty('display','none','important');bar.append(expand);
 function changeMode(next){
  mode=next;drawing=null;hideTextBox();
  if(next==='pen')$('penTool').click();
@@ -191,6 +191,8 @@ function shapeEvent(first,last){
   pts=kind==='double'?[wing(x,y,angle+Math.PI-.55),a,wing(x,y,angle+Math.PI+.55),a,b,endLeft,b,endRight]:[a,b,endLeft,b,endRight];
  }else pts=[[x,y],[X,Y]];
  pts=pts.map(([a,b])=>[Math.max(0,Math.min(1000,a)),Math.max(0,Math.min(600,b))]);
+ // Preserve sharp corners even when a legacy server drops the optional tool field.
+ if(kind!=='oval'&&pts.length>2)pts=pts.flatMap((p,i)=>i===0||i===pts.length-1?[p]:[p,[...p]]);
  // Keep the existing live protocol's two shape tool values. They identify
  // straight-segment geometry (including sampled ovals), not freehand ink.
  return{op:'stroke',pts,tool:kind==='line'?'line':'rectangle',color:state.inkColor,width:state.inkWidth,at:eventTime()};
@@ -230,8 +232,9 @@ canvas.addEventListener('pointerdown',e=>{
  if(mode==='text'){showText(e);return}
  if(mode==='moveText'){const point=coords(e),page=window.ccWorkbookCurrentPage?.()||1,model=window.ccMathWorkbookModel?.(state.myEvents,Infinity,page); const hit=[...(model?.ink||[])].reverse().find(t=>t.op==='text'&&t.id&&point.x>=t.x-10&&point.x<=t.x+Math.max(40,t.text.length*t.size*.7)&&point.y>=t.y-t.size-10&&point.y<=t.y+12);if(hit){canvas.setPointerCapture(e.pointerId);movingText={event:hit,point,id:e.pointerId,page};}else toast('Tap and drag a text box you inserted.');return}
  if(mode==='line'||mode==='rect'){
-  canvas.setPointerCapture(e.pointerId);
-  const p=coords(e);drawing={id:e.pointerId,start:p,end:p};preview();
+  if(drawing||e.isPrimary===false||!window.ccWorkbookSelectionEdit?.())return;
+  try{canvas.setPointerCapture(e.pointerId)}catch{}
+  const p=coords(e);drawing={id:e.pointerId,start:p,end:p,page:window.ccWorkbookCurrentPage?.()||1};preview();
  }
 },true);
 canvas.addEventListener('pointermove',e=>{
@@ -244,8 +247,8 @@ canvas.addEventListener('pointerup',e=>{
  if(!drawing||drawing.id!==e.pointerId)return;
  stopEvent(e);
  if(drawing.kind==='highlighter'){const gesture=drawing;appendHighlightPoint(gesture,e);drawing=null;if(!highlighter.disabled&&window.ccWorkbookSelectionEdit?.())addInk(highlightEvent(gesture));else drawCommands(canvas,state.myEvents);return;}
- drawing.end=coords(e);const first=drawing.start,last=drawing.end;
- const next=shapeEvent(first,last);drawing=null;
+ if(e.pointerType!=='touch'||Math.hypot(drawing.end.x-drawing.start.x,drawing.end.y-drawing.start.y)<5)drawing.end=coords(e);const first=drawing.start,last=drawing.end;
+ const next={...shapeEvent(first,last),page:drawing.page};drawing=null;
  if(Math.hypot(first.x-last.x,first.y-last.y)>=5)addInk(next);
  else drawCommands(canvas,state.myEvents);
 },true);
