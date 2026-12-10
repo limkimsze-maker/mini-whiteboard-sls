@@ -122,7 +122,7 @@ if(projector){
  const canvas=$('studentCanvas');canvas.height=600;canvas.setAttribute('aria-label','Your working sheet. Add Middle or Bottom for more space.');
  const stage=$('ccPupilStage'),activity=$('studentActivity');
  const shared=make('section','mw-shared-solution');shared.id='mwSharedSolution';shared.hidden=true;shared.setAttribute('aria-label','Teacher’s live explanation');const sharedHeading=make('h2','','Watch your teacher · Live whiteboard');sharedHeading.style.cssText='margin:0 0 8px;font-size:clamp(16px,3vw,23px);color:#185e97';const sharedQuestion=make('div','mw-solve-question');sharedQuestion.id='mwSharedQuestion';sharedQuestion.hidden=true;const sharedCanvas=make('canvas');sharedCanvas.id='mwSharedSolutionCanvas';sharedCanvas.width=1000;sharedCanvas.height=600;sharedCanvas.setAttribute('aria-label','Teacher’s live whiteboard');shared.append(sharedHeading,sharedQuestion,sharedCanvas);activity.querySelector('.studentWork').before(shared);let sharedId='',lastTeachingPhase='';
- const segment=document.createElement('canvas');segment.width=1000;segment.height=600;
+ const segment=document.createElement('canvas');segment.width=1000;segment.height=600;segment.dataset.mwQuestionLayer='true';
  const sheet={pages:1,get height(){return this.pages*600;},point(event){
   const r=canvas.getBoundingClientRect();return{x:Math.max(0,Math.min(1000,(event.clientX-r.left)/r.width*1000)),y:Math.max(0,Math.min(600,(event.clientY-r.top)/r.height*this.height-(window.ccWorkbookCurrentPage()-1)*600))};
  },render(events,until=Infinity,partial){
@@ -192,6 +192,7 @@ if(projector){
  window.mwUpdatePupil=()=>{
   syncSpaces(state.myEvents);const q=state.question,answerOnly=q?.whiteboardEnabled===false;const teaching=!!q&&(q.explaining||q.feedbackReleased);shared.hidden=!teaching;if(teaching){if(sharedId!==q.id){sharedId=q.id;questionText(sharedQuestion,q);}paintSolution();}const phase=teaching?q.id+':'+(q.explaining?'teach':'reveal'):'';if(phase!==lastTeachingPhase){lastTeachingPhase=phase;if(q?.explaining)requestAnimationFrame(()=>{if(state.question?.id===q.id&&state.question.explaining&&!shared.hidden)shared.scrollIntoView({block:'start',behavior:'auto'});});}
   const board=activity.querySelector('.studentBoard');board.hidden=answerOnly;board.inert=answerOnly;
+  const questionCard=$('studentQuestion');questionCard.style.display=q&&!answerOnly&&!q.hidden&&q.visibility!=='projector'?'none':'';
   const firstStep=steps.firstElementChild;if(firstStep.textContent!==(answerOnly?'Read question':'Work it out'))firstStep.textContent=answerOnly?'Read question':'Work it out';
   if(answerOnly){const hiddenMessage=$('studentQuestion').querySelector('.hiddenFromPupils');if(hiddenMessage&&hiddenMessage.textContent.includes('Use your whiteboard'))hiddenMessage.textContent='Look at the projector for the question, then submit your answer.';}
   document.body.dataset.activeQuestion=String(!!q);const waiting=answerReceived&&!q?.feedbackReleased,explaining=q?.explaining===true;
