@@ -138,7 +138,7 @@ const makeBtn=(id,txt,title)=>{
 const moveBtn=makeBtn('ccMoveTool','✥ Move','Move the zoomed whiteboard without drawing');
 const minus=makeBtn('ccZoomOut','−','Zoom out');const plus=makeBtn('ccZoomIn','+','Zoom in');
 const reset=makeBtn('ccZoomReset','100%','Reset view to 100%');reset.id='ccZoomValue';
-zoomToolbar.append(moveBtn,minus,reset,plus);moveBtn.hidden=true;moveBtn.style.display='none';
+zoomToolbar.append(minus,reset,plus);moveBtn.hidden=true;
 boardbar.append(zoomToolbar);
 function paintMove(){
  moveBtn.classList.toggle('cc-is-moving',move);
