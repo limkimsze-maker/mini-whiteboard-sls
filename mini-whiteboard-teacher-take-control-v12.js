@@ -12,7 +12,7 @@ const teacherCanvas=$('teacherCanvas'),pupilCanvas=$('studentCanvas'),
 if(!teacherCanvas||!pupilCanvas||!pupilView||!teacherStage)return;
 let activeId='',activeQuestion='',enabledOnPupil=false,pending=false,
     tool='pen',pointer=null,color='#ad3142',thickness=5,objectKind='counter';
-const modes=[['off','👁 Inspect'],['move','✋ Move'],['add','➕ Add object'],['remove','⌫ Remove object'],['pen','✎ Live pen'],['text','T Live text'],['erase','⌫ Erase pupil stroke']];
+const modes=[['off','👁 Inspect'],['move','✋ Move'],['add','➕ Add object'],['remove','⌫ Remove object'],['pen','✎ Live pen'],['line','╱ Straight line'],['arrow','↗ Arrow'],['rectangle','□ Rectangle'],['ellipse','○ Ellipse'],['triangle','△ Triangle'],['text','T Live text'],['erase','⌫ Erase pupil stroke']];
 const kinds=[['counter','Counter'],['one','One'],['ten','Ten'],['hundred','Hundred'],['half','½ fraction'],['third','⅓ fraction'],['quarter','¼ fraction'],['numberLine','Number line']];
 const canHelp=()=>state.role==='teacher'&&!!state.question&&!!state.selected&&(state.mode==='demo'||liveReady());
 const myPage=()=>Math.max(1,Math.min(3,Number(teacherCanvas.dataset.ccWorkbookPage)||1));
@@ -70,7 +70,7 @@ function render(){
  }
  for(const [key,b] of buttons){b.setAttribute('aria-pressed',String(tool===key));b.disabled=!ready}
  overlay.style.pointerEvents=ready&&tool!=='off'?'auto':'none';
- overlay.style.cursor=tool==='move'?'grab':tool==='pen'?'crosshair':tool==='text'?'text':tool==='add'?'copy':tool==='remove'||tool==='erase'?'cell':'auto';
+ overlay.style.cursor=tool==='move'?'grab':(tool==='pen'||shapeTools.has(tool))?'crosshair':tool==='text'?'text':tool==='add'?'copy':tool==='remove'||tool==='erase'?'cell':'auto';
  $('ccTakeKind').disabled=!ready;
  $('ccTakeColor').disabled=!ready;
  $('ccTakeWidth').disabled=!ready;
@@ -137,6 +137,15 @@ function preview(event){
  drawCommands(teacherCanvas,[...state.selectedEvents,event]);
  if(state.mode==='live'&&validCurrent()&&Date.now()-lastTakePreview>=100){lastTakePreview=Date.now();send({type:'takeoverPreview',id:activeId,questionId:activeQuestion,event});}
 }
+const shapeTools=new Set(['line','arrow','rectangle','ellipse','triangle']);
+function shapePoints(mode,start,end){
+ const x=start.x,y=start.y,X=end.x,Y=end.y,pt=(a,b)=>[Math.max(0,Math.min(1000,a)),Math.max(0,Math.min(600,b))];
+ if(mode==='line')return [pt(x,y),pt(X,Y)];
+ if(mode==='arrow'){const a=Math.atan2(Y-y,X-x),r=Math.min(28,Math.hypot(X-x,Y-y)*.35);return [pt(x,y),pt(X,Y),pt(X-r*Math.cos(a-.55),Y-r*Math.sin(a-.55)),pt(X,Y),pt(X-r*Math.cos(a+.55),Y-r*Math.sin(a+.55))];}
+ if(mode==='rectangle')return [pt(x,y),pt(X,y),pt(X,Y),pt(x,Y),pt(x,y)];
+ if(mode==='triangle')return [pt((x+X)/2,y),pt(X,Y),pt(x,Y),pt((x+X)/2,y)];
+ return Array.from({length:49},(_,i)=>{const a=i*Math.PI/24;return pt((x+X)/2+(X-x)/2*Math.cos(a),(y+Y)/2+(Y-y)/2*Math.sin(a));});
+}
 function pointerDown(e){
  if(!canHelp()||tool==='off'||pointer)return;
  if(e.pointerType==='mouse'&&e.button!==0)return;
@@ -149,8 +158,8 @@ function pointerDown(e){
   pointer={id:e.pointerId,mode:'move',item,page,pt:pos,moved:false};
  }else if(tool==='add'){
   if(beginGesture()){sendInk({op:'math',action:'add',id:uid(),kind:objectKind,x:pos.x,y:pos.y,page,at:tNow()});returnControl();}return;
- }else if(tool==='pen'){
-  if(!beginGesture())return;pointer={id:e.pointerId,mode:'pen',page,pts:[[pos.x,pos.y]]};
+ }else if(tool==='pen'||shapeTools.has(tool)){
+  if(!beginGesture())return;pointer={id:e.pointerId,mode:tool,page,origin:pos,pts:[[pos.x,pos.y]]};
  }else if(tool==='text'){
   const text=window.prompt('Type a short note directly onto this pupil’s working (up to 80 characters):','');
   if(text?.trim()&&beginGesture()){sendInk({op:'text',text:text.trim().slice(0,80),x:pos.x,y:pos.y,size:28,color,page,at:tNow()});returnControl();}
@@ -173,7 +182,8 @@ function pointerMove(e){
   pointer.pt=pos;pointer.moved=true;
   preview({op:'math',action:'move',id:pointer.item.id,x:pos.x,y:pos.y,page:pointer.page,at:tNow()});
  }else{
-  if(pointer.pts.length<350){const prior=pointer.pts.at(-1);if(Math.hypot(pos.x-prior[0],pos.y-prior[1])>3)pointer.pts.push([pos.x,pos.y]);}
+  if(shapeTools.has(pointer.mode))pointer.pts=shapePoints(pointer.mode,pointer.origin,pos);
+  else if(pointer.pts.length<350){const prior=pointer.pts.at(-1);if(Math.hypot(pos.x-prior[0],pos.y-prior[1])>3)pointer.pts.push([pos.x,pos.y]);}
   preview({op:'stroke',pts:pointer.pts,color,width:thickness,page:pointer.page,at:tNow()});
  }
 }
@@ -184,6 +194,7 @@ function pointerFinish(e){
  if(gesture.mode==='move'){
   if(gesture.moved)sendInk({op:'math',action:'move',id:gesture.item.id,x:gesture.pt.x,y:gesture.pt.y,page:gesture.page,at:tNow()});
  }else{
+  if(shapeTools.has(gesture.mode)&&Number.isFinite(e.clientX)&&Number.isFinite(e.clientY))gesture.pts=shapePoints(gesture.mode,gesture.origin,xy(e));
   if(gesture.pts.length)sendInk({op:'stroke',pts:gesture.pts,color,width:thickness,page:gesture.page,at:tNow()});
  }
  drawCommands(teacherCanvas,state.selectedEvents||[]);returnControl();

@@ -244,7 +244,7 @@ handle=function(d){
   if(fresh&&state.role==='teacher'&&d.message.role==='student'){
    playMessageChirp();
    if(d.pupilId!==state.selected)toast('A pupil replied privately. Select their tile to read it.');
-   else toast('Private reply received.');
+   else {teacherPanel.classList.add('cc-chat-docked');toast('Private reply received.');}
   }
   updateUI();return;
  }

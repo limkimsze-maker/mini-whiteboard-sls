@@ -156,7 +156,7 @@ let confidence='',lastQuestion='',lastRound=0;
 const confidencePanel=document.createElement('section');confidencePanel.id='ccConfidence';
 confidencePanel.innerHTML='<strong>How confident are you?</strong><div class="cc-conf-choices"></div><p id="ccConfidenceInfo">Tell your teacher how you feel about this question.</p>';
 const confidenceBox=confidencePanel.querySelector('.cc-conf-choices');
-const confidenceOptions=[['confident','😊 I understand'],['unsure','😐 Not sure'],['help','🙋 Need help']];
+const confidenceOptions=[['confident','😊 I understand'],['unsure','😐 I don’t understand'],['help','🙋 I need help']];
 const confidenceButtons=new Map();
 function paintConfidence(){
  const enabled=state.role==='student'&&Boolean(state.question)&&['live','demo'].includes(state.mode)&&!classPaused;
