@@ -12,7 +12,7 @@ const teacherCanvas=$('teacherCanvas'),pupilCanvas=$('studentCanvas'),
 if(!teacherCanvas||!pupilCanvas||!pupilView||!teacherStage)return;
 let activeId='',activeQuestion='',enabledOnPupil=false,pending=false,
     tool='pen',pointer=null,color='#ad3142',thickness=5,objectKind='counter',highlightColour='#fff100',textSize=30,bold=false,italic=false,underline=false;
-const modes=[['off','👁 Inspect'],['move','✋ Move'],['add','➕ Add object'],['remove','⌫ Remove object'],['pen','✎ Pen'],['highlighter','Highlighter'],['line','╱ Straight line'],['arrow','↗ Arrow'],['rectangle','□ Rectangle'],['ellipse','○ Ellipse'],['triangle','△ Triangle'],['double','Double arrow'],['tick','Tick'],['cross','Cross'],['text','T Live text'],['erase','⌫ Erase pupil stroke']];
+const modes=[['off','Inspect'],['move','Move object'],['add','Add object'],['remove','Remove object'],['pen','Pen'],['highlighter','Highlighter'],['line','╱ Straight line'],['arrow','↗ Arrow'],['rectangle','□ Rectangle'],['ellipse','○ Ellipse'],['triangle','△ Triangle'],['double','Double arrow'],['tick','Tick'],['cross','Cross'],['text','Text'],['erase','Eraser']];
 const kinds=[['counter','Counter'],['one','One'],['ten','Ten'],['hundred','Hundred'],['half','½ fraction'],['third','⅓ fraction'],['quarter','¼ fraction'],['numberLine','Number line']];
 const canHelp=()=>state.role==='teacher'&&!!state.question&&!!state.selected&&(state.mode==='demo'||liveReady());
 const myPage=()=>Math.max(1,Math.min(3,Number(teacherCanvas.dataset.ccWorkbookPage)||1));
@@ -44,7 +44,7 @@ css.textContent=[
 '#studentView.ccTakeoverLocked #studentCanvas{cursor:not-allowed!important}'
 ].join('\n');document.head.append(css);
 const box=document.createElement('section');box.id='ccTeacherTakeover';
-box.innerHTML='<h3>Write directly on pupil’s work</h3><p>Just choose a tool and write. The teacher has priority while drawing; the pupil can continue automatically when you stop.</p><div class="cc-take-row" id="ccTakeTools"></div><div class="cc-take-row"><label for="ccTakeKind">Object</label><select id="ccTakeKind"></select><label for="ccTakeColor">Pen</label><input id="ccTakeColor" type="color" value="#ad3142"><label for="ccTakeWidth">Width</label><input id="ccTakeWidth" type="range" min="2" max="16" value="5" style="width:80px"></div><div id="ccTakeStatus" role="status">Choose a pupil to assist.</div><p>Your pen, text and object changes appear live on this pupil’s screen. Private messages remain available throughout.</p>';
+box.innerHTML='<h3>Write directly on pupil’s work</h3><p>Just choose a tool and write. The teacher has priority while drawing; the pupil can continue automatically when you stop.</p><div class="cc-take-row" id="ccTakeTools"></div><div class="cc-take-row"><label for="ccTakeKind">Maths objects</label><select id="ccTakeKind"></select><label for="ccTakeColor">Ink colour</label><input id="ccTakeColor" type="color" value="#ad3142"><label for="ccTakeWidth">Size</label><input id="ccTakeWidth" type="range" min="2" max="16" value="5" style="width:80px"></div><div id="ccTakeStatus" role="status">Choose a pupil to assist.</div><p>Your pen, text and object changes appear live on this pupil’s screen. Private messages remain available throughout.</p>';
 const legacyAnnotation=$('ccTeacherAnnotation');if(legacyAnnotation){const advanced=document.createElement('details');advanced.className='cc-take-advanced';const summary=document.createElement('summary');summary.textContent='More annotation tools';legacyAnnotation.before(box,advanced);advanced.append(summary,legacyAnnotation);}
 if(!box.isConnected)teacherStage.before(box);
 const toolRow=$('ccTakeTools'),buttons=new Map();
@@ -52,8 +52,7 @@ for(const [key,label] of modes){const button=document.createElement('button');bu
 const shapeSelect=document.createElement('select');shapeSelect.setAttribute('aria-label','Shapes');shapeSelect.add(new Option('Shapes',''));for(const k of ['line','arrow','double','rectangle','ellipse','triangle','tick','cross']){const b=buttons.get(k);shapeSelect.add(new Option(b.textContent,k));b.hidden=true;}shapeSelect.onchange=()=>{if(shapeSelect.value){tool=shapeSelect.value;render();}};toolRow.append(shapeSelect);
 const hi=document.createElement('select');hi.setAttribute('aria-label','Highlighter colour');hi.innerHTML=window.MWAnnotationUI.options();hi.onchange=()=>{highlightColour=hi.value;tool='highlighter';render();};buttons.get('highlighter').after(hi);
 const ts=document.createElement('select');ts.setAttribute('aria-label','Text size');for(const n of [20,30,40,54])ts.add(new Option('Text '+n,String(n)));ts.value='30';ts.onchange=()=>{textSize=Number(ts.value);tool='text';render();};toolRow.append(ts);for(const [key,label] of [['bold','B'],['italic','I'],['underline','U']]){const b=document.createElement('button');b.type='button';b.textContent=label;b.title=key;b.setAttribute('aria-pressed','false');b.onclick=()=>{const value=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(value));if(key==='bold')bold=value;if(key==='italic')italic=value;if(key==='underline')underline=value;};toolRow.append(b);}
-for(const [kind,label] of kinds){const option=new Option(label,kind);$('ccTakeKind').add(option)}
-$('ccTakeKind').onchange=e=>{objectKind=e.target.value;tool='add';render();};
+const mathPicker=$('ccTakeKind');mathPicker.add(new Option('Maths objects',''));for(const [kind,label] of kinds){mathPicker.add(new Option(label,kind));}mathPicker.add(new Option('Move object','move'));mathPicker.add(new Option('Remove object','remove'));for(const k of ['move','add','remove'])buttons.get(k).hidden=true;mathPicker.onchange=e=>{const v=e.target.value;if(v==='move'||v==='remove')tool=v;else if(v){objectKind=v;tool='add';}else return;render();};
 $('ccTakeColor').oninput=e=>color=e.target.value;
 $('ccTakeWidth').oninput=e=>thickness=Number(e.target.value)||5;
 const overlay=document.createElement('canvas');overlay.id='ccTakeOverlay';overlay.width=1000;overlay.height=600;
@@ -74,7 +73,7 @@ function render(){
  for(const [key,b] of buttons){b.setAttribute('aria-pressed',String(tool===key));b.disabled=!ready}
  overlay.style.pointerEvents=ready&&tool!=='off'?'auto':'none';
  shapeSelect.value=shapeTools.has(tool)?tool:'';hi.disabled=shapeSelect.disabled=ts.disabled=!ready;overlay.style.cursor=window.MWAnnotationUI.cursor(tool==='erase'||tool==='remove'?'eraser':tool,highlightColour);
- $('ccTakeKind').disabled=!ready;
+ mathPicker.value=tool==='add'?objectKind:tool==='move'||tool==='remove'?tool:'';mathPicker.disabled=!ready;
  $('ccTakeColor').disabled=!ready;
  $('ccTakeWidth').disabled=!ready;
  pupilView.classList.toggle('ccTakeoverLocked',enabledOnPupil);
