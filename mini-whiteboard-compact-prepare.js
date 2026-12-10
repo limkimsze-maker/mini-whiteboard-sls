@@ -39,8 +39,8 @@
  body.mw-compact-prepare #mwLessonLibraryStatus{min-height:0!important;margin:4px 0 0!important;font-size:11px!important;line-height:1.3}
  body.mw-compact-prepare #mwLessonCards:not([hidden]){max-height:24dvh;overflow:auto}
  body.mw-compact-prepare #mwQuestionTray .mw-list-head{margin:3px 0 0!important;font-size:13px}
- body.mw-compact-prepare #mwQuestionTray #mwTrayList{display:grid!important;grid-template-columns:minmax(0,1fr);align-content:start;gap:5px;flex:1 1 0;min-height:0;max-height:none!important;overflow:auto!important;overscroll-behavior:contain;scrollbar-gutter:stable;padding:2px 4px 2px 2px}
- body.mw-compact-prepare #mwQuestionTray .mw-slide{min-width:0!important;max-width:none!important;border-radius:8px!important}
+ body.mw-compact-prepare #mwQuestionTray #mwTrayList{display:grid!important;grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;align-content:start;align-items:start;gap:5px;flex:1 1 0;min-height:0;max-height:none!important;overflow:auto!important;overscroll-behavior:contain;scrollbar-gutter:stable;padding:2px 4px 2px 2px}
+ body.mw-compact-prepare #mwQuestionTray .mw-slide{min-width:0!important;min-height:max-content;max-width:none!important;border-radius:8px!important}
  body.mw-compact-prepare #mwQuestionTray .mw-slide-pick{grid-template-columns:29px minmax(0,1fr);gap:7px;padding:7px!important}
  body.mw-compact-prepare #mwQuestionTray .mw-slide-number{width:26px;height:26px;font-size:13px}
  body.mw-compact-prepare #mwQuestionTray .mw-slide-title{font-size:13px;line-height:1.3}
