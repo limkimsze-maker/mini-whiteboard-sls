@@ -41,7 +41,7 @@ const lockName='mini-whiteboard-sls:teacher-workspace:v1',leaseKey=lockName+':le
 const tabId=typeof crypto.randomUUID==='function'?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);
 let owns=false,pending=false,active=true,generation=0,releaseLock=null,heartbeat=null,leaseMode=false,creating=false;
 const overlay=document.createElement('section');overlay.id='mwTeacherTabGuard';overlay.setAttribute('aria-label','Teacher screen access');
-overlay.innerHTML='<div class="mw-guard-card"><span class="mw-screen-role" data-role="teacher">Teacher screen</span><h1 id="mwGuardTitle">Checking teacher screen…</h1><p id="mwGuardText" role="status">Only one teacher screen can be active in this browser.</p><button id="mwGuardRetry" type="button" disabled>Checking…</button><a href="./mini-whiteboard-teacher-control-pupil.html?v=20261210highlight2">Open pupil entrance instead</a></div>';
+overlay.innerHTML='<div class="mw-guard-card"><span class="mw-screen-role" data-role="teacher">Teacher screen</span><h1 id="mwGuardTitle">Checking teacher screen…</h1><p id="mwGuardText" role="status">Only one teacher screen can be active in this browser.</p><button id="mwGuardRetry" type="button" disabled>Checking…</button><a href="./mini-whiteboard-teacher-control-pupil.html?v=20261210highlight3">Open pupil entrance instead</a></div>';
 document.body.append(overlay);
 const title=overlay.querySelector('#mwGuardTitle'),message=overlay.querySelector('#mwGuardText'),retry=overlay.querySelector('#mwGuardRetry');
 const savedInert=new Map();
