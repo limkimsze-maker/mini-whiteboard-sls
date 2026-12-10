@@ -96,7 +96,10 @@ function drawInk(ctx,e){
   const pts=e.pts,xy=p=>[Number(p[0])||0,Number(p[1])||0];
   ctx.lineWidth=clamp(e.width,1,60);ctx.beginPath();const [x,y]=xy(pts[0]);ctx.moveTo(x,y);
   if(pts.length===1){ctx.arc(x,y,ctx.lineWidth/2,0,Math.PI*2);ctx.fill()}
-  else if(pts.length===2){const [x2,y2]=xy(pts[1]);ctx.lineTo(x2,y2);ctx.stroke()}
+  else if(pts.length===2||e.tool==='line'||e.tool==='rectangle'){
+    // Shapes are exact polylines. Only freehand ink gets quadratic smoothing.
+    for(const p of pts.slice(1)){const [a,b]=xy(p);ctx.lineTo(a,b)}ctx.stroke();
+   }
   else{
    for(let i=1;i<pts.length-1;i++){const [a,b]=xy(pts[i]),[n,m]=xy(pts[i+1]);ctx.quadraticCurveTo(a,b,(a+n)/2,(b+m)/2)}
    const [xx,yy]=xy(pts.at(-1));ctx.lineTo(xx,yy);ctx.stroke();
