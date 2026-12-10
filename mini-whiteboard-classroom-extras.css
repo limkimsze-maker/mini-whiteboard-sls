@@ -138,12 +138,17 @@ body.mw-pupil #studentQuestion.mw-question-expanded img{max-height:none!importan
  body.mw-pupil #mwMobileGoAnswer{margin-left:0!important}
 }
 
-/* Private feedback temporarily replaces waiting play without changing the submission. */
+/* Keep the private note visible while the pupil looks at their marked working. */
 body.mw-pupil[data-classroom-phase=attention] #mwSharedSolution{display:none!important}
-body.mw-pupil #mwTeacherAttention{background:#edf7ff;border:2px solid #4585b3;border-radius:12px;padding:12px;margin:8px 0;scroll-margin-top:55px;color:#173b5a;overflow-wrap:anywhere}
-#mwTeacherAttention[hidden],#mwTeacherAttention button[hidden]{display:none!important}
-#mwTeacherAttention h2{font-size:18px;margin:0 0 5px}#mwTeacherAttention p{font-size:16px;margin:0 0 8px;white-space:pre-wrap}
-.mw-attention-actions{display:flex;flex-wrap:wrap;gap:8px}.mw-attention-actions button{min-height:42px;padding:7px 12px}
+body.mw-pupil #mwTeacherAttention{position:sticky;top:0;z-index:12;max-height:34dvh;overflow:auto;background:#edf7ff;border:2px solid #4585b3;border-radius:12px;padding:8px 12px;margin:6px 0;color:#173b5a;overflow-wrap:anywhere}
+#mwTeacherAttention[hidden],#mwTeacherAttention [hidden]{display:none!important}
+#mwTeacherAttention h2{font-size:16px;margin:0;margin-right:auto}
+#mwTeacherAttention p{font-size:15px;line-height:1.4;margin:5px 0 1px;white-space:pre-wrap}
+.mw-attention-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.mw-attention-actions button{min-height:36px;padding:4px 10px}
+body.mw-pupil:has(#ccPrivateStudentToggle[open]) :is(#mwTeacherMessage,#mwAttentionReply),
+body.mw-pupil:has(#mwTeacherWorkNotice:not([hidden])) #ccPupilTakeoverBanner{display:none!important}
+body.mw-pupil[data-classroom-phase=attention] :is(#ccEyesOverlay,#ccV8PupilEnd):not([hidden]){position:static;grid-column:1/-1;padding:8px;min-height:0}
 body.mw-pupil[data-classroom-phase=attention] #ccZoomViewport{scroll-margin-top:50px}
 body.mw-pupil[data-classroom-phase=teach] #mwSharedSolution{scroll-margin-top:8px}
 .mw-sky-scene{height:clamp(190px,37dvh,330px);position:relative;overflow:hidden;isolation:isolate;border:2px solid #a6cfb7;border-radius:18px;background:linear-gradient(#b9e6fa 0%,#eaf8ff 67%,#bfe8a9 68%,#e9f7ca 100%);touch-action:manipulation;user-select:none;cursor:pointer;margin:6px 0 12px}

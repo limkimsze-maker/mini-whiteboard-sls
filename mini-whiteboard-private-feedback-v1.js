@@ -238,7 +238,8 @@ handle=function(d){
   const fresh=pushChat(d.pupilId,d.message);
   if(fresh&&state.role==='student'&&d.message.role==='teacher'){
    playMessageChirp();
-   pupilPolicy.chatInitiated=true;pupilMessages.open=true;
+   pupilPolicy.chatInitiated=true;
+   if(!$('mwTeacherAttention'))pupilMessages.open=true;
    $('ccPrivateStudent')?.classList.add('cc-new-private');
    toast('Your teacher has sent you a private note.');
   }
