@@ -240,6 +240,7 @@ function refreshPupilPage(){
  eraseMath.disabled=!policy.math||!isInteractive()||!selectedMathId;
  toolHeading.textContent=policy.math?'▦ Maths Objects · Counters, Place Value, Fractions':'▦ Maths Objects · Locked by teacher';
 }
+window.ccWorkbookRefreshPupilTools=refreshPupilPage;
 function paintPupilBoard(){renderWork(studentCanvas,state.myEvents||[],Infinity,currentPage)}
 window.ccWorkbookGotoPage=page=>{
  const next=clamp(Number(page)||1,1,MAX_PAGES);

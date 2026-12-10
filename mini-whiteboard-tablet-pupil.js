@@ -37,7 +37,7 @@ if(tools){
  const targets={move:$('ccMathMove'),remove:$('ccMathDelete')};for(const b of mathButtons)targets[b.dataset.mathKind]=b;
  picker.onchange=()=>{const target=targets[picker.value];if(target&&!target.disabled)target.click();picker.value='';};
  const updateMath=()=>{for(const option of picker.options)if(option.value)option.disabled=!!targets[option.value]?.disabled;};
- picker.addEventListener('focus',updateMath);picker.addEventListener('pointerdown',updateMath);
+ const openMath=()=>{window.ccWorkbookRefreshPupilTools?.();updateMath();};picker.addEventListener('focus',openMath);picker.addEventListener('pointerdown',openMath);
  const mo=new MutationObserver(updateMath);for(const b of Object.values(targets))if(b)mo.observe(b,{attributes:true,attributeFilter:['disabled']});
  updateMath();group.append(picker);
  $('ccPupilText').textContent='T Text';$('clearInk').textContent='Clear';$('ccPupilMore').querySelector('summary').textContent='More ▾';

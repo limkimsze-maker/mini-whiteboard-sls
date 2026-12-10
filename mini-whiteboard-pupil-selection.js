@@ -4,7 +4,8 @@
 const $=id=>document.getElementById(id),canvas=$('studentCanvas'),stage=$('ccPupilStage'),bar=$('penTool')?.closest('.boardbar');
 if(!document.body.classList.contains('mw-pupil')||!canvas||!stage||!bar)return;
 const button=(id,label,title)=>{const b=document.createElement('button');b.type='button';b.id=id;b.textContent=label;b.title=title;return b;};
-const arrow=button('mwSelectMarks','↖ Select','Select an item, drag to move, or drag a box around several marks');
+const arrow=button('mwSelectMarks','Select','Select an item, drag to move, or drag a box around several marks');
+arrow.innerHTML='<svg aria-hidden="true" width="15" height="15" viewBox="0 0 20 20" fill="currentColor"><path d="M3 2v15l4-4 3 6 3-1.5-3-5.5h6L3 2z"/></svg> Select';
 const del=button('mwDeleteMarks','Delete','Delete selected marks (Delete key)');del.disabled=true;arrow.setAttribute('aria-pressed','false');
 $('penTool').before(arrow,del);
 const box=document.createElement('div');box.id='mwMarkSelection';box.hidden=true;box.setAttribute('aria-hidden','true');
@@ -14,7 +15,7 @@ const css=document.createElement('style');css.textContent=`
 #mwMarkSelection[hidden]{display:none!important}
 #mwSelectionResize{position:absolute;right:-9px;bottom:-9px;width:18px;height:18px;background:#fff;border:2px solid #1761b4;border-radius:3px;box-shadow:0 1px 4px #16324d44;pointer-events:auto;touch-action:none;cursor:nwse-resize}
 #mwMarkSelection[data-dragging=true] #mwSelectionResize{display:none}
-#mwSelectMarks[aria-pressed=true]{background:#175ba5!important;color:#fff!important}
+#mwSelectMarks{display:inline-flex;align-items:center;justify-content:center;gap:4px}#mwSelectMarks[aria-pressed=true]{background:#175ba5!important;color:#fff!important}
 #mwDeleteMarks:not(:disabled){color:#a5262e!important;background:#fff0f0!important;border-color:#dc9498!important}
 `;document.head.append(css);
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),time=()=>Math.max(0,Date.now()-(state.question?.startedAt||Date.now()));
