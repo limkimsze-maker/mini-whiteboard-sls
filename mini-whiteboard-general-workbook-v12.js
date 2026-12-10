@@ -85,6 +85,8 @@ function drawObject(ctx,item){
  }
  ctx.restore();
 }
+window.ccDrawMathObject=drawObject;
+window.ccMathObjectKinds=TYPES.slice();
 // A reserved yellow stroke colour survives the existing classroom ink protocol.
 // No new server event type is needed for highlighter strokes.
 const isHighlight=e=>e?.op==='stroke'&&['#fff100','#ff5253','#40a9ff','#51dc72','#b879ff'].includes(String(e.color).toLowerCase())&&!['line','rectangle'].includes(e.tool);
