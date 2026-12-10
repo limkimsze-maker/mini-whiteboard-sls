@@ -114,6 +114,13 @@ const type=button('ccPupilText','T Text','Tap the board to type mathematics or w
 const highlighter=$('ccPupilHighlighter')||button('ccPupilHighlighter','Highlighter','Highlight your working with translucent yellow ink');
 highlighter.innerHTML='<svg aria-hidden="true" width="15" height="15" viewBox="0 0 20 20" fill="none"><path d="m4 12 8-9 5 5-8 9H4z" fill="#ffe65c" stroke="#765e14" stroke-width="1.3"/><path d="M2 18h8" stroke="#e4c51e" stroke-width="2"/></svg> Highlighter';
 highlighter.setAttribute('aria-pressed','false');$('penTool').after(highlighter);
+const highlightColours=[['#fff100','Yellow'],['#ff5253','Red'],['#40a9ff','Blue'],['#51dc72','Green'],['#b879ff','Purple']];
+const highlightPicker=document.createElement('select');highlightPicker.id='ccHighlightColour';highlightPicker.setAttribute('aria-label','Highlighter colour');highlightPicker.title='Choose highlighter colour';highlightPicker.style.cssText='width:auto;max-width:112px;min-height:38px;font-weight:700';
+for(const [value,label] of highlightColours)highlightPicker.add(new Option(label,value));
+highlighter.after(highlightPicker);
+function updateHighlightColour(){const shade=highlightPicker.value;highlightPicker.style.backgroundColor=shade+'55';highlighter.querySelector('svg path')?.setAttribute('fill',shade);highlighter.querySelector('svg path:last-child')?.setAttribute('stroke',shade);}
+highlightPicker.onchange=()=>{updateHighlightColour();if(!highlighter.disabled&&mode!=='highlighter')highlighter.click();};
+new MutationObserver(()=>{highlightPicker.disabled=highlighter.disabled;}).observe(highlighter,{attributes:true,attributeFilter:['disabled']});highlightPicker.disabled=highlighter.disabled;updateHighlightColour();
 toolsRow.append(line,rect,type);
 const optRow=document.createElement('div');optRow.className='cc-more-row';
 const gridButton=button('ccPupilGridToggle','▦ Grid: Off','Toggle the faint working grid');
@@ -191,7 +198,7 @@ function shapeEvent(first,last){
 function highlightEvent(gesture){
  const pts=gesture.points,step=Math.max(1,Math.ceil(pts.length/349));
  const sampled=pts.filter((_,i)=>i%step===0);if(sampled.at(-1)!==pts.at(-1))sampled.push(pts.at(-1));
- return{op:'stroke',pts:sampled,color:'#fff100',width:30,page:gesture.page,at:eventTime()};
+ return{op:'stroke',pts:sampled,color:gesture.colour,width:30,page:gesture.page,at:eventTime()};
 }
 function appendHighlightPoint(gesture,e){const p=coords(e),last=gesture.points.at(-1);if(!last||Math.hypot(p.x-last[0],p.y-last[1])>=.5)gesture.points.push([p.x,p.y]);}
 function preview(){
@@ -214,7 +221,7 @@ canvas.addEventListener('pointerdown',e=>{
   // Own the complete gesture, rather than relying on the legacy pen listener.
   stopEvent(e);
   if(highlighter.disabled||!window.ccWorkbookSelectionEdit?.()||drawing||e.isPrimary===false||(e.pointerType==='touch'&&Math.max(e.width||0,e.height||0)>42))return;
-  const p=coords(e);drawing={kind:'highlighter',id:e.pointerId,page:window.ccWorkbookCurrentPage?.()||1,points:[[p.x,p.y]]};
+  const p=coords(e);drawing={kind:'highlighter',id:e.pointerId,page:window.ccWorkbookCurrentPage?.()||1,points:[[p.x,p.y]],colour:highlightPicker.value};
   try{canvas.setPointerCapture(e.pointerId)}catch{}preview();return;
  }
  if(mode==='pen'||mode==='eraser'){e.preventDefault();return}
