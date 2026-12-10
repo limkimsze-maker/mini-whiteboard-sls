@@ -11,8 +11,8 @@ const teacherCanvas=$('teacherCanvas'),pupilCanvas=$('studentCanvas'),
       pupilView=$('studentView'),teacherStage=$('ccTeacherCanvasWrap');
 if(!teacherCanvas||!pupilCanvas||!pupilView||!teacherStage)return;
 let activeId='',activeQuestion='',enabledOnPupil=false,pending=false,
-    tool='pen',pointer=null,color='#ad3142',thickness=5,objectKind='counter';
-const modes=[['off','👁 Inspect'],['move','✋ Move'],['add','➕ Add object'],['remove','⌫ Remove object'],['pen','✎ Live pen'],['line','╱ Straight line'],['arrow','↗ Arrow'],['rectangle','□ Rectangle'],['ellipse','○ Ellipse'],['triangle','△ Triangle'],['text','T Live text'],['erase','⌫ Erase pupil stroke']];
+    tool='pen',pointer=null,color='#ad3142',thickness=5,objectKind='counter',highlightColour='#fff100',textSize=30,bold=false,italic=false,underline=false;
+const modes=[['off','👁 Inspect'],['move','✋ Move'],['add','➕ Add object'],['remove','⌫ Remove object'],['pen','✎ Pen'],['highlighter','Highlighter'],['line','╱ Straight line'],['arrow','↗ Arrow'],['rectangle','□ Rectangle'],['ellipse','○ Ellipse'],['triangle','△ Triangle'],['double','Double arrow'],['tick','Tick'],['cross','Cross'],['text','T Live text'],['erase','⌫ Erase pupil stroke']];
 const kinds=[['counter','Counter'],['one','One'],['ten','Ten'],['hundred','Hundred'],['half','½ fraction'],['third','⅓ fraction'],['quarter','¼ fraction'],['numberLine','Number line']];
 const canHelp=()=>state.role==='teacher'&&!!state.question&&!!state.selected&&(state.mode==='demo'||liveReady());
 const myPage=()=>Math.max(1,Math.min(3,Number(teacherCanvas.dataset.ccWorkbookPage)||1));
@@ -49,8 +49,11 @@ const legacyAnnotation=$('ccTeacherAnnotation');if(legacyAnnotation){const advan
 if(!box.isConnected)teacherStage.before(box);
 const toolRow=$('ccTakeTools'),buttons=new Map();
 for(const [key,label] of modes){const button=document.createElement('button');button.type='button';button.textContent=label;button.dataset.tool=key;button.setAttribute('aria-pressed','false');button.onclick=()=>{tool=key;render();};buttons.set(key,button);toolRow.append(button)}
+const shapeSelect=document.createElement('select');shapeSelect.setAttribute('aria-label','Shapes');shapeSelect.add(new Option('Shapes',''));for(const k of ['line','arrow','double','rectangle','ellipse','triangle','tick','cross']){const b=buttons.get(k);shapeSelect.add(new Option(b.textContent,k));b.hidden=true;}shapeSelect.onchange=()=>{if(shapeSelect.value){tool=shapeSelect.value;render();}};toolRow.append(shapeSelect);
+const hi=document.createElement('select');hi.setAttribute('aria-label','Highlighter colour');hi.innerHTML=window.MWAnnotationUI.options();hi.onchange=()=>{highlightColour=hi.value;tool='highlighter';render();};buttons.get('highlighter').after(hi);
+const ts=document.createElement('select');ts.setAttribute('aria-label','Text size');for(const n of [20,30,40,54])ts.add(new Option('Text '+n,String(n)));ts.value='30';ts.onchange=()=>{textSize=Number(ts.value);tool='text';render();};toolRow.append(ts);for(const [key,label] of [['bold','B'],['italic','I'],['underline','U']]){const b=document.createElement('button');b.type='button';b.textContent=label;b.title=key;b.setAttribute('aria-pressed','false');b.onclick=()=>{const value=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(value));if(key==='bold')bold=value;if(key==='italic')italic=value;if(key==='underline')underline=value;};toolRow.append(b);}
 for(const [kind,label] of kinds){const option=new Option(label,kind);$('ccTakeKind').add(option)}
-$('ccTakeKind').onchange=e=>objectKind=e.target.value;
+$('ccTakeKind').onchange=e=>{objectKind=e.target.value;tool='add';render();};
 $('ccTakeColor').oninput=e=>color=e.target.value;
 $('ccTakeWidth').oninput=e=>thickness=Number(e.target.value)||5;
 const overlay=document.createElement('canvas');overlay.id='ccTakeOverlay';overlay.width=1000;overlay.height=600;
@@ -70,7 +73,7 @@ function render(){
  }
  for(const [key,b] of buttons){b.setAttribute('aria-pressed',String(tool===key));b.disabled=!ready}
  overlay.style.pointerEvents=ready&&tool!=='off'?'auto':'none';
- overlay.style.cursor=tool==='move'?'grab':(tool==='pen'||shapeTools.has(tool))?'crosshair':tool==='text'?'text':tool==='add'?'copy':tool==='remove'||tool==='erase'?'cell':'auto';
+ shapeSelect.value=shapeTools.has(tool)?tool:'';hi.disabled=shapeSelect.disabled=ts.disabled=!ready;overlay.style.cursor=window.MWAnnotationUI.cursor(tool==='erase'||tool==='remove'?'eraser':tool,highlightColour);
  $('ccTakeKind').disabled=!ready;
  $('ccTakeColor').disabled=!ready;
  $('ccTakeWidth').disabled=!ready;
@@ -137,11 +140,12 @@ function preview(event){
  drawCommands(teacherCanvas,[...state.selectedEvents,event]);
  if(state.mode==='live'&&validCurrent()&&Date.now()-lastTakePreview>=100){lastTakePreview=Date.now();send({type:'takeoverPreview',id:activeId,questionId:activeQuestion,event});}
 }
-const shapeTools=new Set(['line','arrow','rectangle','ellipse','triangle']);
+const shapeTools=new Set(['line','arrow','double','rectangle','ellipse','triangle','tick','cross']);
 function shapePoints(mode,start,end){
  const x=start.x,y=start.y,X=end.x,Y=end.y,pt=(a,b)=>[Math.max(0,Math.min(1000,a)),Math.max(0,Math.min(600,b))];
  if(mode==='line')return [pt(x,y),pt(X,Y)];
  if(mode==='arrow'){const a=Math.atan2(Y-y,X-x),r=Math.min(28,Math.hypot(X-x,Y-y)*.35);return [pt(x,y),pt(X,Y),pt(X-r*Math.cos(a-.55),Y-r*Math.sin(a-.55)),pt(X,Y),pt(X-r*Math.cos(a+.55),Y-r*Math.sin(a+.55))];}
+ if(mode==='double')return [...shapePoints('arrow',end,start),...shapePoints('arrow',start,end)];if(mode==='tick')return [pt(x,(y+Y)/2),pt((x+X)/2,Y),pt(X,y)];if(mode==='cross')return [pt(x,y),pt(X,Y),pt((x+X)/2,(y+Y)/2),pt(X,y),pt(x,Y)];
  if(mode==='rectangle')return [pt(x,y),pt(X,y),pt(X,Y),pt(x,Y),pt(x,y)];
  if(mode==='triangle')return [pt((x+X)/2,y),pt(X,Y),pt(x,Y),pt((x+X)/2,y)];
  return Array.from({length:49},(_,i)=>{const a=i*Math.PI/24;return pt((x+X)/2+(X-x)/2*Math.cos(a),(y+Y)/2+(Y-y)/2*Math.sin(a));});
@@ -158,11 +162,11 @@ function pointerDown(e){
   pointer={id:e.pointerId,mode:'move',item,page,pt:pos,moved:false};
  }else if(tool==='add'){
   if(beginGesture()){sendInk({op:'math',action:'add',id:uid(),kind:objectKind,x:pos.x,y:pos.y,page,at:tNow()});returnControl();}return;
- }else if(tool==='pen'||shapeTools.has(tool)){
+ }else if(tool==='pen'||tool==='highlighter'||shapeTools.has(tool)){
   if(!beginGesture())return;pointer={id:e.pointerId,mode:tool,page,origin:pos,pts:[[pos.x,pos.y]]};
  }else if(tool==='text'){
   const text=window.prompt('Type a short note directly onto this pupil’s working (up to 80 characters):','');
-  if(text?.trim()&&beginGesture()){sendInk({op:'text',text:text.trim().slice(0,80),x:pos.x,y:pos.y,size:28,color,page,at:tNow()});returnControl();}
+  if(text?.trim()&&beginGesture()){sendInk({op:'text',text:text.trim().slice(0,80),x:pos.x,y:pos.y,size:textSize,bold,italic,underline,color,page,at:tNow()});returnControl();}
   return;
  }else if(tool==='erase'){
   const index=nearStroke(pos);
@@ -184,7 +188,7 @@ function pointerMove(e){
  }else{
   if(shapeTools.has(pointer.mode))pointer.pts=shapePoints(pointer.mode,pointer.origin,pos);
   else if(pointer.pts.length<350){const prior=pointer.pts.at(-1);if(Math.hypot(pos.x-prior[0],pos.y-prior[1])>3)pointer.pts.push([pos.x,pos.y]);}
-  preview({op:'stroke',pts:pointer.pts,color,width:thickness,page:pointer.page,at:tNow()});
+  preview({op:'stroke',pts:pointer.pts,color:pointer.mode==='highlighter'?highlightColour:color,width:pointer.mode==='highlighter'?30:thickness,tool:shapeTools.has(pointer.mode)?'rectangle':undefined,page:pointer.page,at:tNow()});
  }
 }
 function pointerFinish(e){
@@ -195,7 +199,7 @@ function pointerFinish(e){
   if(gesture.moved)sendInk({op:'math',action:'move',id:gesture.item.id,x:gesture.pt.x,y:gesture.pt.y,page:gesture.page,at:tNow()});
  }else{
   if(shapeTools.has(gesture.mode)&&Number.isFinite(e.clientX)&&Number.isFinite(e.clientY))gesture.pts=shapePoints(gesture.mode,gesture.origin,xy(e));
-  if(gesture.pts.length)sendInk({op:'stroke',pts:gesture.pts,color,width:thickness,page:gesture.page,at:tNow()});
+  if(gesture.pts.length)sendInk({op:'stroke',pts:gesture.pts,color:gesture.mode==='highlighter'?highlightColour:color,width:gesture.mode==='highlighter'?30:thickness,tool:shapeTools.has(gesture.mode)?'rectangle':undefined,page:gesture.page,at:tNow()});
  }
  drawCommands(teacherCanvas,state.selectedEvents||[]);returnControl();
 }
