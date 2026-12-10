@@ -8,11 +8,11 @@ const css=document.createElement('link');css.rel='stylesheet';css.href='./mini-w
 const make=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text)el.textContent=text;return el;};
 const button=(id,label,action)=>{const b=make('button','',label);b.id=id;b.type='button';b.onclick=action;return b;};
 const text=(id,value)=>{const el=$(id);if(el&&el.textContent!==value)el.textContent=value;};
-let solution=[],solutionQuestion='',teacherView='prepare',answerReceived=false,pendingSolution=0,solveSnapshot=null;
+let solution=[],solutionQuestion='',teacherView='prepare',answerReceived=false,pendingSolution=0,solveSnapshot=null,selectedItem='';
 const boardCache=new Map();
 function takeSolution(message){
  const q=state.question;
- if(q?.id!==solutionQuestion){solutionQuestion=q?.id||'';solution=boardCache.get(solutionQuestion)||[];pendingSolution=0;}
+ if(q?.id!==solutionQuestion){solutionQuestion=q?.id||'';solution=boardCache.get(solutionQuestion)||[];pendingSolution=0;selectedItem='';}
  if(message?.type==='welcome'||message?.type==='projectQuestion'){
   if(Array.isArray(message.teaching)){solution=message.teaching;boardCache.set(solutionQuestion,solution);}
  }
@@ -44,15 +44,19 @@ function paintQuestionBoard(canvas,events,q){
  let y=49;for(const b of layout){c.font='600 '+b.size+'px system-ui, sans-serif';c.fillStyle=b.small?'#426581':'#17283b';for(const line of b.lines){c.fillText(line,18,y,464);y+=b.size+4;}y+=5;}
  if(q?.image){let img=teachingImages.get(q.image);if(!img){img=new Image();const key=q.image;teachingImages.set(key,img);img.onload=()=>{if(state.question?.image===key)paintSolution();};img.src=key;}if(img.complete&&img.naturalWidth){const available=Math.max(1,589-y),scale=Math.min(464/img.naturalWidth,available/img.naturalHeight);const w=img.naturalWidth*scale,h=img.naturalHeight*scale;c.drawImage(img,(500-w)/2,y,w,h);}}
  c.restore();
- const ink=document.createElement('canvas');ink.width=1000;ink.height=600;const k=ink.getContext('2d');const strokes=[],redo=[];
- for(const e of events){if(e.op==='clear'){strokes.length=0;redo.length=0;}else if(e.op==='undo'){if(strokes.length)redo.push(strokes.pop());}else if(e.op==='redo'){if(redo.length)strokes.push(redo.pop());}else if(e.op==='stroke'||e.op==='text'||e.op==='textMove'){strokes.push(e);redo.length=0;}}
- const moves=new Map();for(const e of strokes)if(e.op==='textMove')moves.set(e.target,e);
- for(const original of strokes){if(original.op==='textMove')continue;const m=original.op==='text'?moves.get(original.id):null;const e=m?{...original,...m,op:'text'}:original;if(e.deleted)continue;if(e.op==='text'){k.globalAlpha=1;const kind=mathKind(e);if(kind&&window.ccDrawMathObject){k.globalCompositeOperation='source-over';window.ccDrawMathObject(k,{kind,id:e.id,x:e.x,y:e.y});continue;}k.globalCompositeOperation='source-over';k.fillStyle=e.color||'#17324d';k.font=(e.italic?'italic ':'')+(e.bold?'bold ':'')+(e.size||30)+'px system-ui, sans-serif';k.textBaseline='top';k.fillText(e.text||'',e.x,e.y,Math.max(1,(e.x<500?500:1000)-e.x));if(e.underline)k.fillRect(e.x,e.y+(e.size||30),Math.min(k.measureText(e.text||'').width,1000-e.x),2);continue;}const pts=e.pts||[];if(!pts.length)continue;k.globalCompositeOperation=e.color==='#ffffff'?'destination-out':'source-over';k.globalAlpha=window.MWAnnotationUI.isHighlight(e.color)?.55:1;k.strokeStyle=e.color||'#17324d';k.fillStyle=k.strokeStyle;k.lineWidth=e.width||4;k.lineCap='round';k.lineJoin='round';k.beginPath();if(pts.length===1){k.arc(pts[0][0],pts[0][1],k.lineWidth/2,0,Math.PI*2);k.fill();}else{k.moveTo(...pts[0]);for(const pt of pts.slice(1))k.lineTo(...pt);k.stroke();}}
+ const ink=document.createElement('canvas');ink.width=1000;ink.height=600;const k=ink.getContext('2d');
+ for(const e of visibleSolution(events)){if(e.deleted)continue;if(e.op==='text'){k.globalAlpha=1;const kind=mathKind(e);if(kind&&window.ccDrawMathObject){k.globalCompositeOperation='source-over';window.ccDrawMathObject(k,{kind,id:e.id,x:e.x,y:e.y});continue;}k.globalCompositeOperation='source-over';k.fillStyle=e.color||'#17324d';k.font=(e.italic?'italic ':'')+(e.bold?'bold ':'')+(e.size||30)+'px system-ui, sans-serif';k.textBaseline='top';k.fillText(e.text||'',e.x,e.y,Math.max(1,(e.x<500?500:1000)-e.x));if(e.underline)k.fillRect(e.x,e.y+(e.size||30),Math.min(k.measureText(e.text||'').width,1000-e.x),2);continue;}const pts=e.pts||[];if(!pts.length)continue;k.globalCompositeOperation=e.color==='#ffffff'?'destination-out':'source-over';k.globalAlpha=window.MWAnnotationUI.isHighlight(e.color)?.55:1;k.strokeStyle=e.color||'#17324d';k.fillStyle=k.strokeStyle;k.lineWidth=e.width||4;k.lineCap='round';k.lineJoin='round';k.beginPath();if(pts.length===1){k.arc(pts[0][0],pts[0][1],k.lineWidth/2,0,Math.PI*2);k.fill();}else{k.moveTo(...pts[0]);for(const pt of pts.slice(1))k.lineTo(...pt);k.stroke();}}
  c.drawImage(ink,0,0);c.restore();
 }
 function paintSolution(extra){
  const canvas=projector?$('mwProjectedSolution'):pupil?$('mwSharedSolutionCanvas'):$('mwSolutionCanvas');if(!canvas)return;
- paintQuestionBoard(canvas,extra?[...solution,extra]:solution,state.question);
+ const events=extra?[...solution,extra]:solution;
+ paintQuestionBoard(canvas,events,state.question);
+ if(selectedItem&&toolState.select&&!pupil){
+  const item=activeText(events).find(entry=>entry.id===selectedItem);
+  const ctx=canvas.getContext('2d');
+  if(item&&ctx)annotation.drawSelection(ctx,itemBounds(ctx,item));
+ }
  if(!projector&&!pupil)text('mwSolutionSync',state.mode==='demo'?'Demo board · open the extended display to practise':state.ws?.readyState!==1?'Reconnecting · wait before writing':pendingSolution?'Sending your writing…':'Your writing is saved and shared with the class during teaching.');
 }
 function solutionEvent(event){
@@ -74,39 +78,161 @@ function questionText(root,q){
  if(q.type==='tf')root.append(make('div','mw-solve-choices','True or false?'));
  if(q.partB){root.append(make('h4','mw-solve-part-title','Part B'));if(q.partB.type==='mcq'){const list=make('div','mw-solve-choices');for(const [i,option]of q.partB.options.entries())list.append(make('span','',String.fromCharCode(65+i)+'. '+option));root.append(list);}else root.append(make('p','',q.partB.type==='tf'?'True or false?':q.partB.manualMarking?'Write Part B on the working sheet.':'Submit your Part B answer.'));}
 }
-const mathKinds=[['counter','Counter'],['one','One'],['ten','Ten'],['hundred','Hundred'],['half','½ fraction'],['third','⅓ fraction'],['quarter','¼ fraction'],['numberLine','Number line']];
-const mathKind=e=>String(e?.id||'').startsWith('mwmath-')&&mathKinds.some(([v])=>v===e.text)?e.text:null;
-const toolbar=(prefix,teacher=false)=>'<div class="mw-solution-tools mw-mirror-tools"><button id="'+prefix+'Select" type="button">Select</button><button id="'+prefix+'Pen" type="button" aria-pressed="true">Pen</button><button id="'+prefix+'Eraser" type="button" aria-pressed="false">Eraser</button><button id="'+prefix+'Highlighter" type="button" aria-pressed="false">Highlighter</button><select id="'+prefix+'HighlightColour" aria-label="Highlighter colour">'+window.MWAnnotationUI.options()+'</select><button id="'+prefix+'Text" type="button" aria-pressed="false">Text (T)</button><label>Text size <select id="'+prefix+'TextSize"><option>20</option><option selected>30</option><option>40</option><option>54</option></select></label><select id="'+prefix+'Shape" aria-label="Drawing tools"><option value="">Shapes</option><option value="line">Line</option><option value="arrow">Arrow</option><option value="double">Double arrow</option><option value="rectangle">Rectangle</option><option value="oval">Oval</option><option value="triangle">Triangle</option><option value="tick">Tick</option><option value="cross">Cross</option></select><select id="'+prefix+'Math" aria-label="Maths objects"><option value="">Maths objects</option>'+mathKinds.map(([v,l])=>'<option value="'+v+'">'+l+'</option>').join('')+'</select><button id="'+prefix+'Bold" type="button">B</button><button id="'+prefix+'Italic" type="button">I</button><button id="'+prefix+'Underline" type="button">U</button><button id="'+prefix+'Undo" type="button">Undo</button><button id="'+prefix+'Redo" type="button">Redo</button><button id="'+prefix+'Clear" type="button">Clear</button><label>Ink <input id="'+prefix+'Colour" type="color" value="#5145a5"></label><label>Size <input id="'+prefix+'Width" type="range" min="2" max="14" value="5"></label>'+(teacher?'<button id="mwSolutionProject" type="button">Project to class</button>':'')+'</div>';
-let toolState={math:'',highlighter:false,highlightColour:'#fff100',select:false,shape:'',bold:false,italic:false,underline:false,eraser:false,text:false,textSize:30,colour:'#5145a5',width:5};
+const annotation=window.MWAnnotationUI;
+const mathKind=e=>String(e?.id||'').startsWith('mwmath-')&&annotation.mathKinds.some(([kind])=>kind===e.text)?e.text:null;
+function toolbar(prefix,teacher=false){
+ const highlightOptions=annotation.options();
+ const mathOptions=annotation.mathOptions();
+ return `<div class="mw-solution-tools mw-mirror-tools">
+  <button id="${prefix}Select" type="button" title="Select and drag text or a math object">Select</button>
+  <select id="${prefix}Math" class="mw-math-objects" aria-label="Math Objects">${mathOptions}</select>
+  <button id="${prefix}Pen" type="button" aria-pressed="true">Pen</button>
+  <button id="${prefix}Highlighter" type="button" aria-pressed="false">Highlighter</button>
+  <select id="${prefix}HighlightColour" aria-label="Highlighter colour">${highlightOptions}</select>
+  <button id="${prefix}Eraser" type="button" aria-pressed="false">Eraser</button>
+  <button id="${prefix}Text" type="button" aria-pressed="false">Text</button>
+  <select id="${prefix}Shape" aria-label="Shapes">
+   <option value="">Shapes</option><option value="line">Line</option><option value="arrow">Arrow</option>
+   <option value="double">Double arrow</option><option value="rectangle">Rectangle</option><option value="oval">Oval</option>
+   <option value="triangle">Triangle</option><option value="tick">Tick</option><option value="cross">Cross</option>
+  </select>
+  <select id="${prefix}TextSize" aria-label="Text size"><option value="20">Text 20</option><option value="30" selected>Text 30</option><option value="40">Text 40</option><option value="54">Text 54</option></select>
+  <button id="${prefix}Undo" type="button">Undo</button><button id="${prefix}Redo" type="button">Redo</button><button id="${prefix}Clear" type="button">Clear</button>
+  <label>Ink <input id="${prefix}Colour" type="color" value="#5145a5"></label>
+  <label>Size <input id="${prefix}Width" type="range" min="2" max="14" value="5"></label>
+  ${teacher?'<button id="mwSolutionProject" type="button">Project to class</button>':''}
+ </div>`;
+}
+let toolState={math:'',highlighter:false,highlightColour:'#fff100',select:false,shape:'',eraser:false,text:false,textSize:30,colour:'#5145a5',width:5};
 const toolPrefix=projector?'mwProjected':'mwSolution';
-function renderTools(){const pen=$(toolPrefix+'Pen'),eraser=$(toolPrefix+'Eraser');if(!pen||!eraser)return;pen.setAttribute('aria-pressed',String(!toolState.math&&!toolState.highlighter&&!toolState.eraser&&!toolState.text&&!toolState.select&&!toolState.shape));$(toolPrefix+'Highlighter').setAttribute('aria-pressed',String(toolState.highlighter));$(toolPrefix+'HighlightColour').value=toolState.highlightColour;const canvas=projector?$('mwProjectedSolution'):$('mwSolutionCanvas');if(canvas)canvas.style.cursor=window.MWAnnotationUI.cursor(toolState.highlighter?'highlighter':toolState.eraser?'eraser':toolState.text?'text':toolState.select?'select':toolState.shape||'pen',toolState.highlightColour);$(toolPrefix+'Text').setAttribute('aria-pressed',String(toolState.text));$(toolPrefix+'TextSize').value=String(toolState.textSize);eraser.setAttribute('aria-pressed',String(toolState.eraser));$(toolPrefix+'Colour').value=toolState.colour;$(toolPrefix+'Width').value=String(toolState.width);$(toolPrefix+'Shape').value=toolState.shape;$(toolPrefix+'Math').value=toolState.math;for(const key of ['Select','Bold','Italic','Underline'])$(toolPrefix+key).setAttribute('aria-pressed',String(!!toolState[key.toLowerCase()]));}
+function renderTools(){
+ const pen=$(toolPrefix+'Pen');if(!pen)return;
+ const {math,highlighter,highlightColour,eraser,text,select,shape,textSize,colour,width}=toolState;
+ pen.setAttribute('aria-pressed',String(!math&&!highlighter&&!eraser&&!text&&!select&&!shape));
+ for(const [name,active] of [['Highlighter',highlighter],['Eraser',eraser],['Text',text],['Select',select]]){
+  $(toolPrefix+name).setAttribute('aria-pressed',String(active));
+ }
+ $(toolPrefix+'HighlightColour').value=highlightColour;
+ $(toolPrefix+'TextSize').value=String(textSize);
+ $(toolPrefix+'Colour').value=colour;
+ $(toolPrefix+'Width').value=String(width);
+ $(toolPrefix+'Shape').value=shape;
+ const picker=$(toolPrefix+'Math');
+ picker.value='';picker.dataset.active=String(Boolean(math));
+ const canvas=projector?$('mwProjectedSolution'):$('mwSolutionCanvas');
+ if(canvas)canvas.style.cursor=annotation.cursor(math?'object':highlighter?'highlighter':eraser?'eraser':text?'text':select?'select':shape||'pen',highlightColour);
+}
 function publishTools(){window.MWLessonDisplay?.postTeachingTools?.(state.question?.id,toolState);}
-function applyTools(next){toolState={math:mathKinds.some(([v])=>v===next.math)?next.math:'',highlighter:!!next.highlighter,highlightColour:window.MWAnnotationUI.isHighlight(next.highlightColour)?next.highlightColour:'#fff100',select:!!next.select,shape:['line','arrow','double','rectangle','oval','triangle','tick','cross'].includes(next.shape)?next.shape:'',bold:!!next.bold,italic:!!next.italic,underline:!!next.underline,eraser:next.eraser===true,text:next.text===true,textSize:[20,30,40,54].includes(Number(next.textSize))?Number(next.textSize):30,colour:/^#[0-9a-f]{6}$/i.test(next.colour)?next.colour:'#5145a5',width:Math.max(2,Math.min(14,Number(next.width)||5))};renderTools();}
-function remoteInput(action,data={}){if(!state.question||!(window.MWDisplayHost||window.opener))return;(window.MWDisplayHost||window.opener).postMessage({type:'mwTeachingDisplayInput',questionId:state.question.id,action,...data},location.origin);}
-function bindTools(prefix){
- const change=next=>{applyTools({...toolState,...(('eraser' in next||'text' in next||'select' in next||'shape' in next)?{highlighter:false,math:''}:{}),...next});if(projector)remoteInput('tools',{tools:toolState});else publishTools();};
- $(prefix+'Math').onchange=e=>change({math:e.target.value,eraser:false,text:false,select:false,shape:'',highlighter:false});$(prefix+'Highlighter').onclick=()=>change({highlighter:true,eraser:false,text:false,select:false,shape:''});$(prefix+'HighlightColour').onchange=e=>change({highlightColour:e.target.value,highlighter:true,eraser:false,text:false,select:false,shape:''});$(prefix+'Pen').onclick=()=>change({eraser:false,text:false,select:false,shape:''});$(prefix+'Eraser').onclick=()=>change({eraser:true,text:false,select:false,shape:''});$(prefix+'Text').onclick=()=>change({eraser:false,text:true,select:false,shape:''});$(prefix+'Select').onclick=()=>change({select:true,text:false,eraser:false,shape:''});$(prefix+'Shape').onchange=e=>change({shape:e.target.value,select:false,text:false,eraser:false});for(const key of ['Bold','Italic','Underline'])$(prefix+key).onclick=()=>change({[key.toLowerCase()]:!toolState[key.toLowerCase()]});$(prefix+'TextSize').onchange=e=>change({textSize:Number(e.target.value),text:true,eraser:false});
- $(prefix+'Colour').oninput=e=>change({colour:e.target.value});$(prefix+'Width').oninput=e=>change({width:Number(e.target.value)});
- for(const [suffix,op]of [['Undo','undo'],['Redo','redo'],['Clear','clear']])$(prefix+suffix).onclick=()=>{if(projector)remoteInput(op);else solutionEvent({op,page:1,at:Date.now()-(state.question?.startedAt||Date.now())});};
+function applyTools(next){
+ toolState={
+  math:annotation.mathKinds.some(([kind])=>kind===next.math)?next.math:'',
+  highlighter:!!next.highlighter,
+  highlightColour:annotation.isHighlight(next.highlightColour)?next.highlightColour:'#fff100',
+  select:!!next.select,
+  shape:['line','arrow','double','rectangle','oval','triangle','tick','cross'].includes(next.shape)?next.shape:'',
+  eraser:next.eraser===true,text:next.text===true,
+  textSize:[20,30,40,54].includes(Number(next.textSize))?Number(next.textSize):30,
+  colour:/^#[0-9a-f]{6}$/i.test(next.colour)?next.colour:'#5145a5',
+  width:Math.max(2,Math.min(14,Number(next.width)||5))
+ };
+ if(!toolState.select&&selectedItem){selectedItem='';paintSolution();}
  renderTools();
 }
-function activeText(){const active=[],redo=[];for(const e of solution){if(e.op==='clear'){active.length=0;redo.length=0;}else if(e.op==='undo'){if(active.length)redo.push(active.pop());}else if(e.op==='redo'){if(redo.length)active.push(redo.pop());}else{active.push(e);redo.length=0;}}const map=new Map();for(const e of active){if(e.op==='text'&&e.id)map.set(e.id,e);if(e.op==='textMove'&&map.has(e.target))map.set(e.target,{...map.get(e.target),...e,id:e.target});}return [...map.values()].filter(e=>!e.deleted);}
+function remoteInput(action,data={}){if(!state.question||!(window.MWDisplayHost||window.opener))return;(window.MWDisplayHost||window.opener).postMessage({type:'mwTeachingDisplayInput',questionId:state.question.id,action,...data},location.origin);}
+function bindTools(prefix){
+ const change=next=>{
+  applyTools({...toolState,...next});
+  if(projector)remoteInput('tools',{tools:toolState});
+  else publishTools();
+ };
+ const selectTool=next=>change({math:'',highlighter:false,eraser:false,text:false,select:false,shape:'',...next});
+ $(prefix+'Math').onchange=e=>{if(e.target.value)selectTool({math:e.target.value});};
+ $(prefix+'Highlighter').onclick=()=>selectTool({highlighter:true});
+ $(prefix+'HighlightColour').onchange=e=>selectTool({highlightColour:e.target.value,highlighter:true});
+ $(prefix+'Pen').onclick=()=>selectTool({});
+ $(prefix+'Eraser').onclick=()=>selectTool({eraser:true});
+ $(prefix+'Text').onclick=()=>selectTool({text:true});
+ $(prefix+'Select').onclick=()=>selectTool({select:true});
+ $(prefix+'Shape').onchange=e=>selectTool({shape:e.target.value});
+ $(prefix+'TextSize').onchange=e=>selectTool({textSize:Number(e.target.value),text:true});
+ $(prefix+'Colour').oninput=e=>change({colour:e.target.value});
+ $(prefix+'Width').oninput=e=>change({width:Number(e.target.value)});
+ for(const [suffix,op] of [['Undo','undo'],['Redo','redo'],['Clear','clear']]){
+  $(prefix+suffix).onclick=()=>{if(projector)remoteInput(op);else solutionEvent({op,page:1,at:Date.now()-(state.question?.startedAt||Date.now())});};
+ }
+ renderTools();
+}
+function visibleSolution(events){
+ const active=[],redo=[];
+ for(const [index,event] of events.entries()){
+  if(event.op==='clear'){active.length=0;redo.length=0;}
+  else if(event.op==='undo'){if(active.length)redo.push(active.pop());}
+  else if(event.op==='redo'){if(redo.length)active.push(redo.pop());}
+  else if(['stroke','text','textMove'].includes(event.op)){
+   // The event position gives older saved text a stable target across all displays.
+   active.push(event.op==='text'&&!event.id?{...event,id:'saved-text-'+index}:event);
+   redo.length=0;
+  }
+ }
+ const moves=new Map();
+ for(const event of active)if(event.op==='textMove')moves.set(event.target,event);
+ return active.filter(event=>event.op!=='textMove').map(event=>{
+  const move=event.op==='text'&&moves.get(event.id);
+  return move?{...event,...move,op:'text'}:event;
+ });
+}
+function activeText(events=solution){return visibleSolution(events).filter(event=>event.op==='text'&&!event.deleted);}
+function itemBounds(ctx,item){
+ const kind=mathKind(item);
+ if(kind)return annotation.mathBounds({...item,kind});
+ const size=item.size||30;
+ ctx.save();
+ ctx.font=(item.italic?'italic ':'')+(item.bold?'bold ':'')+size+'px system-ui, sans-serif';
+ const width=Math.min(ctx.measureText(item.text).width,(item.x<500?500:1000)-item.x);
+ ctx.restore();
+ return {x:item.x,y:item.y,width,height:size};
+}
 function shapePoints(kind,a,b){const [x,y]=a,[u,v]=b,clamp=p=>[Math.max(0,Math.min(1000,p[0])),Math.max(0,Math.min(600,p[1]))];const head=(p,q)=>{const angle=Math.atan2(q[1]-p[1],q[0]-p[0]);return [clamp([q[0]-22*Math.cos(angle-.5),q[1]-22*Math.sin(angle-.5)]),q,clamp([q[0]-22*Math.cos(angle+.5),q[1]-22*Math.sin(angle+.5)])];};if(kind==='rectangle')return [a,[u,y],b,[x,v],a];if(kind==='triangle')return [[(x+u)/2,y],b,[x,v],[(x+u)/2,y]];if(kind==='oval')return Array.from({length:65},(_,i)=>[(x+u)/2+(u-x)/2*Math.cos(i*Math.PI/32),(y+v)/2+(v-y)/2*Math.sin(i*Math.PI/32)]);if(kind==='arrow')return [a,b,...head(a,b)];if(kind==='double')return [...head(b,a),a,b,...head(a,b)];if(kind==='tick')return [[x,(y+v)/2],[(x+u)/2,v],[u,y]];if(kind==='cross')return [a,b,[(x+u)/2,(y+v)/2],[u,y],[x,v]];return [a,b];}
 function bindBoard(canvas){
  let gesture=null,lastPreview=0;
  const point=event=>{const r=canvas.getBoundingClientRect();return[Math.max(0,Math.min(1000,(event.clientX-r.left)/r.width*1000)),Math.max(0,Math.min(600,(event.clientY-r.top)/r.height*600))];};
  canvas.onpointerdown=event=>{
-  if(!state.question||event.pointerType==='mouse'&&event.button!==0||gesture)return;
+  if(!state.question||event.isPrimary===false||event.pointerType==='mouse'&&event.button!==0||gesture)return;
   if(state.mode==='live'&&state.ws?.readyState!==1){toast('Wait for the connection before writing.');return;}
   if(projector&&!(window.MWDisplayHost||window.opener))return;
   if(toolState.math){const [x,y]=point(event),entry={op:'text',id:'mwmath-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),text:toolState.math,x,y,size:30,color:toolState.colour,page:1,at:Date.now()-(state.question.startedAt||Date.now())};if(projector)remoteInput('text',{event:entry});else solutionEvent(entry);return;}
-  if(toolState.select){const [x,y]=point(event),ctx=canvas.getContext('2d');const hit=activeText().reverse().find(t=>{if(mathKind(t)){const [w,h]=window.ccMathObjectBounds({kind:mathKind(t),id:t.id});return Math.abs(x-t.x)<=w/2+8&&Math.abs(y-t.y)<=h/2+8;}ctx.font=(t.size||30)+'px system-ui';return x>=t.x-8&&x<=t.x+Math.max(30,ctx.measureText(t.text).width)+8&&y>=t.y-8&&y<=t.y+t.size+12;});if(!hit)return;canvas.setPointerCapture(event.pointerId);gesture={pointer:event.pointerId,op:'textMove',target:hit.id,x:hit.x,y:hit.y,dx:x-hit.x,dy:y-hit.y,page:1,at:Date.now()-(state.question.startedAt||Date.now())};return;}
-  if(toolState.text){const [x,y]=point(event);const questionId=state.question.id;const value=window.prompt('Type teaching text (up to 80 characters):','');if(!value?.trim()||state.question?.id!==questionId)return;const entry={op:'text',id:crypto.randomUUID(),bold:toolState.bold,italic:toolState.italic,underline:toolState.underline,page:1,text:value.trim().slice(0,80),x:Math.min(980,x),y:Math.min(600-toolState.textSize,y),size:toolState.textSize,color:toolState.colour,at:Date.now()-(state.question.startedAt||Date.now())};if(projector)remoteInput('text',{event:entry});else solutionEvent(entry);return;}
+  if(toolState.select){
+   const [x,y]=point(event),ctx=canvas.getContext('2d');
+   const hit=activeText().reverse().find(item=>annotation.contains(itemBounds(ctx,item),x,y));
+   selectedItem=hit?.id||'';
+   paintSolution();
+   if(!hit)return;
+   canvas.setPointerCapture(event.pointerId);
+   gesture={pointer:event.pointerId,op:'textMove',target:hit.id,x:hit.x,y:hit.y,start:[x,y],
+    dx:x-hit.x,dy:y-hit.y,page:1,at:Date.now()-(state.question.startedAt||Date.now())};
+   return;
+  }
+  if(toolState.text){const [x,y]=point(event);const questionId=state.question.id;const value=window.prompt('Type teaching text (up to 80 characters):','');if(!value?.trim()||state.question?.id!==questionId)return;const entry={op:'text',id:crypto.randomUUID(),page:1,text:value.trim().slice(0,80),x:Math.min(980,x),y:Math.min(600-toolState.textSize,y),size:toolState.textSize,color:toolState.colour,at:Date.now()-(state.question.startedAt||Date.now())};if(projector)remoteInput('text',{event:entry});else solutionEvent(entry);return;}
   canvas.setPointerCapture(event.pointerId);gesture={pointer:event.pointerId,shape:toolState.shape,start:point(event),op:'stroke',page:1,pts:[point(event)],color:toolState.eraser?'#ffffff':toolState.highlighter?toolState.highlightColour:toolState.colour,width:toolState.eraser?28:toolState.highlighter?30:toolState.width,at:Date.now()-(state.question.startedAt||Date.now())};paintSolution(gesture);
  };
  canvas.onpointermove=event=>{if(gesture?.pointer!==event.pointerId)return;if(gesture.op==='textMove'){const [x,y]=point(event);gesture.x=Math.max(0,Math.min(980,x-gesture.dx));gesture.y=Math.max(0,Math.min(546,y-gesture.dy));paintSolution(gesture);return;}if(gesture.shape)gesture.pts=shapePoints(gesture.shape,gesture.start,point(event));else gesture.pts.push(point(event));paintSolution(gesture);if(Date.now()-lastPreview>180&&state.mode==='live'){lastPreview=Date.now();const step=Math.max(1,Math.ceil(gesture.pts.length/300));const event={op:'stroke',page:1,pts:gesture.pts.filter((_,i)=>i%step===0).slice(0,350),color:gesture.color,width:gesture.width,at:gesture.at};if(projector)remoteInput('preview',{event});else send({type:'teachingPreview',questionId:state.question.id,event});}};
- const finish=event=>{if(gesture?.pointer!==event.pointerId)return;const {pointer,shape,start,dx,dy,...stroke}=gesture;gesture=null;if(stroke.op==='textMove'){if(projector)remoteInput('textMove',{event:stroke});else solutionEvent(stroke);return;}if(stroke.pts.length>350){const step=Math.ceil(stroke.pts.length/349);stroke.pts=stroke.pts.filter((_,i)=>i%step===0).concat([stroke.pts.at(-1)]);}if(projector)remoteInput('stroke',{event:stroke});else solutionEvent(stroke);};
- canvas.onpointerup=finish;canvas.onpointercancel=finish;
+ canvas.onpointerup=event=>{
+  if(gesture?.pointer!==event.pointerId)return;
+  const {pointer,shape,start,dx,dy,...stroke}=gesture;gesture=null;
+  if(stroke.op==='textMove'){
+   const [x,y]=point(event);
+   if(Math.hypot(x-start[0],y-start[1])<2){paintSolution();return;}
+   stroke.x=Math.max(0,Math.min(980,x-dx));stroke.y=Math.max(0,Math.min(546,y-dy));
+   if(projector)remoteInput('textMove',{event:stroke});else solutionEvent(stroke);
+   return;
+  }
+  if(stroke.pts.length>350){const step=Math.ceil(stroke.pts.length/349);stroke.pts=stroke.pts.filter((_,i)=>i%step===0).concat([stroke.pts.at(-1)]);}
+  if(projector)remoteInput('stroke',{event:stroke});else solutionEvent(stroke);
+ };
+ canvas.onpointercancel=canvas.onlostpointercapture=event=>{
+  if(gesture?.pointer!==event.pointerId)return;
+  gesture=null;paintSolution();
+ };
 }
 if(projector){
  const previousProjection=renderProjection;

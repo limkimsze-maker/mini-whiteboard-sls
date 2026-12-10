@@ -367,11 +367,12 @@ addInk=function(event){
 };
 window.ccWorkbookSelectionEdit=()=>isInteractive()&&state.question?.whiteboardEnabled!==false&&!state.question?.explaining;
 window.ccWorkbookSelectionBatch=events=>{
- if(!window.ccWorkbookSelectionEdit()||!policy.eraser||events.some(e=>!inkAllowed(e)))return 'This tool is restricted by your teacher.';
+ const mathMove=events.length===1&&events[0].op==='math'&&events[0].action==='move';
+ if(!window.ccWorkbookSelectionEdit()||(!mathMove&&!policy.eraser)||events.some(e=>!inkAllowed(e)))return 'This tool is restricted by your teacher.';
  if(state.mode==='live'&&state.ws?.readyState!==1)return 'Reconnect before editing your selection.';
  if(state.mode==='live'&&state.myEvents.length+events.length>1200)return 'There is not enough drawing history left for this edit.';
- if(window.ccAnnotationHasMaskedEvents?.(studentCanvas))return 'Your teacher has marked this board. Group edits are unavailable on marked work.';
- if(state.question?.workspace?.kind==='equalSharing')return 'Use the individual maths tools for this prepared activity.';
+ if(!mathMove&&window.ccAnnotationHasMaskedEvents?.(studentCanvas))return 'Your teacher has marked this board. Group edits are unavailable on marked work.';
+ if(!mathMove&&state.question?.workspace?.kind==='equalSharing')return 'Use the individual maths tools for this prepared activity.';
  const previousShape=shapeTool;shapeTool='';
  try{for(const event of events)addInk(event);}finally{shapeTool=previousShape;}
  return '';

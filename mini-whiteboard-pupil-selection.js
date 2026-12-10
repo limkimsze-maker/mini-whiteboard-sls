@@ -5,9 +5,9 @@ const $=id=>document.getElementById(id),canvas=$('studentCanvas'),stage=$('ccPup
 if(!document.body.classList.contains('mw-pupil')||!canvas||!stage||!bar)return;
 const button=(id,label,title)=>{const b=document.createElement('button');b.type='button';b.id=id;b.textContent=label;b.title=title;return b;};
 const arrow=button('mwSelectMarks','Select','Select an item, drag to move, or drag a box around several marks');
-arrow.innerHTML='<svg aria-hidden="true" width="15" height="15" viewBox="0 0 20 20" fill="currentColor"><path d="M3 2v15l4-4 3 6 3-1.5-3-5.5h6L3 2z"/></svg> Select';
 const del=button('mwDeleteMarks','Delete','Delete selected marks (Delete key)');del.disabled=true;arrow.setAttribute('aria-pressed','false');
-$('penTool').before(arrow,del);
+bar.prepend(arrow);
+(bar.querySelector('.mw-math-objects')||arrow).after(del);
 const box=document.createElement('div');box.id='mwMarkSelection';box.hidden=true;box.setAttribute('aria-hidden','true');
 const handle=document.createElement('span');handle.id='mwSelectionResize';handle.title='Drag to resize';box.append(handle);stage.append(box);
 const css=document.createElement('style');css.textContent=`
@@ -66,7 +66,7 @@ bar.addEventListener('click',e=>{const control=e.target.closest('button,select,i
 bar.addEventListener('change',e=>{if(enabled&&e.target!==arrow)enable(false);},true);
 function cut(e){e.preventDefault();e.stopImmediatePropagation();}
 function begin(e){
- if(!enabled||!(e.target===canvas||e.target===handle)||e.button!==0&&e.pointerType==='mouse')return;
+ if(!enabled||gesture||!(e.target===canvas||e.target===handle)||e.isPrimary===false||e.button!==0&&e.pointerType==='mouse')return;
  cut(e);if(!window.ccWorkbookSelectionEdit()){clear();return;}
  if(!valid())clear();
  const p=point(e),resizing=e.target===handle&&selection;
@@ -104,6 +104,17 @@ function edit(t){
  const {page,items,rect}=selection,before=model(page).active.slice();
  const match=e=>items.find(m=>m.event===e||(m.kind==='text'&&e.op==='text'&&m.id&&e.id===m.id)||(m.kind==='math'&&e.op==='math'&&e.id===m.id));
  const x=v=>clamp(rect.x1+(v-rect.x1)*(t?.scale||1)+(t?.dx||0),0,1000),y=v=>clamp(rect.y1+(v-rect.y1)*(t?.scale||1)+(t?.dy||0),0,600);
+ const item=items.length===1&&items[0];
+ if(item?.kind==='math'&&t?.scale===1){
+  const {id,object}=item;
+  const error=window.ccWorkbookSelectionBatch([
+   {op:'math',action:'move',id,x:x(object.x),y:y(object.y),page,at:time()}
+  ]);
+  if(error){toast(error);paint(rect,page);return;}
+  group=null;
+  select(marks(page).filter(mark=>mark.kind==='math'&&mark.id===id),page);
+  return;
+ }
  const newId=m=>m.id.replace(/-z\d+$/,'').slice(0,33)+'-z'+Math.round(Number(/-z(\d+)$/.exec(m.id)?.[1]||100)*t.scale);
  const after=before.flatMap(e=>{
   const m=match(e);if(!m)return[e];if(!t)return[];
@@ -124,7 +135,9 @@ function end(e){
  else if(valid())paint(selection.rect,selection.page);
 }
 document.addEventListener('pointerdown',begin,true);document.addEventListener('pointermove',move,true);document.addEventListener('pointerup',end,true);
-document.addEventListener('pointercancel',e=>{if(gesture?.id===e.pointerId){cut(e);gesture=null;if(valid())paint(selection.rect,selection.page);else clear();}},true);
+function cancel(e){if(gesture?.id===e.pointerId){cut(e);gesture=null;if(valid())paint(selection.rect,selection.page);else clear();}}
+document.addEventListener('pointercancel',cancel,true);
+canvas.addEventListener('lostpointercapture',cancel);
 del.onclick=()=>{if(valid())edit(null);else clear();};
 document.addEventListener('keydown',e=>{if(!enabled||e.target.closest?.('input,textarea,select,[contenteditable]'))return;if(e.key==='Escape'){enable(false);return;}if((e.key==='Delete'||e.key==='Backspace')&&valid()){cut(e);del.click();}},true);
 for(const [id,phase,next] of [['undoInk','edited','restored'],['redoInk','restored','edited']])$(id)?.addEventListener('click',e=>{

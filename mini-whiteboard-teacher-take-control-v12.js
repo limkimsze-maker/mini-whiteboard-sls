@@ -11,9 +11,9 @@ const teacherCanvas=$('teacherCanvas'),pupilCanvas=$('studentCanvas'),
       pupilView=$('studentView'),teacherStage=$('ccTeacherCanvasWrap');
 if(!teacherCanvas||!pupilCanvas||!pupilView||!teacherStage)return;
 let activeId='',activeQuestion='',enabledOnPupil=false,pending=false,
-    tool='pen',pointer=null,color='#ad3142',thickness=5,objectKind='counter',highlightColour='#fff100',textSize=30,bold=false,italic=false,underline=false;
-const modes=[['off','Inspect'],['move','Move object'],['add','Add object'],['remove','Remove object'],['pen','Pen'],['highlighter','Highlighter'],['line','╱ Straight line'],['arrow','↗ Arrow'],['rectangle','□ Rectangle'],['ellipse','○ Ellipse'],['triangle','△ Triangle'],['double','Double arrow'],['tick','Tick'],['cross','Cross'],['text','Text'],['erase','Eraser']];
-const kinds=[['counter','Counter'],['one','One'],['ten','Ten'],['hundred','Hundred'],['half','½ fraction'],['third','⅓ fraction'],['quarter','¼ fraction'],['numberLine','Number line']];
+    tool='pen',pointer=null,color='#ad3142',thickness=5,objectKind='counter',highlightColour='#fff100',textSize=30;
+const modes=[['off','Inspect'],['move','Select'],['add','Add object'],['remove','Remove object'],['pen','Pen'],['highlighter','Highlighter'],['line','╱ Straight line'],['arrow','↗ Arrow'],['rectangle','□ Rectangle'],['ellipse','○ Ellipse'],['triangle','△ Triangle'],['double','Double arrow'],['tick','Tick'],['cross','Cross'],['text','Text'],['erase','Eraser']];
+const annotation=window.MWAnnotationUI;
 const canHelp=()=>state.role==='teacher'&&!!state.question&&!!state.selected&&(state.mode==='demo'||liveReady());
 const myPage=()=>Math.max(1,Math.min(3,Number(teacherCanvas.dataset.ccWorkbookPage)||1));
 const uid=()=>('tc'+Date.now().toString(36)+Math.random().toString(36).slice(2,7));
@@ -44,15 +44,28 @@ css.textContent=[
 '#studentView.ccTakeoverLocked #studentCanvas{cursor:not-allowed!important}'
 ].join('\n');document.head.append(css);
 const box=document.createElement('section');box.id='ccTeacherTakeover';
-box.innerHTML='<h3>Write directly on pupil’s work</h3><p>Just choose a tool and write. The teacher has priority while drawing; the pupil can continue automatically when you stop.</p><div class="cc-take-row" id="ccTakeTools"></div><div class="cc-take-row"><label for="ccTakeKind">Maths objects</label><select id="ccTakeKind"></select><label for="ccTakeColor">Ink colour</label><input id="ccTakeColor" type="color" value="#ad3142"><label for="ccTakeWidth">Size</label><input id="ccTakeWidth" type="range" min="2" max="16" value="5" style="width:80px"></div><div id="ccTakeStatus" role="status">Choose a pupil to assist.</div><p>Your pen, text and object changes appear live on this pupil’s screen. Private messages remain available throughout.</p>';
+box.innerHTML='<h3>Write directly on pupil’s work</h3><p>Just choose a tool and write. The teacher has priority while drawing; the pupil can continue automatically when you stop.</p><div class="cc-take-row" id="ccTakeTools"></div><div class="cc-take-row"><label for="ccTakeColor">Ink colour</label><input id="ccTakeColor" type="color" value="#ad3142"><label for="ccTakeWidth">Size</label><input id="ccTakeWidth" type="range" min="2" max="16" value="5" style="width:80px"></div><div id="ccTakeStatus" role="status">Choose a pupil to assist.</div><p>Your pen, text and object changes appear live on this pupil’s screen. Private messages remain available throughout.</p>';
 const legacyAnnotation=$('ccTeacherAnnotation');if(legacyAnnotation){const advanced=document.createElement('details');advanced.className='cc-take-advanced';const summary=document.createElement('summary');summary.textContent='More annotation tools';legacyAnnotation.before(box,advanced);advanced.append(summary,legacyAnnotation);}
 if(!box.isConnected)teacherStage.before(box);
 const toolRow=$('ccTakeTools'),buttons=new Map();
 for(const [key,label] of modes){const button=document.createElement('button');button.type='button';button.textContent=label;button.dataset.tool=key;button.setAttribute('aria-pressed','false');button.onclick=()=>{tool=key;render();};buttons.set(key,button);toolRow.append(button)}
 const shapeSelect=document.createElement('select');shapeSelect.setAttribute('aria-label','Shapes');shapeSelect.add(new Option('Shapes',''));for(const k of ['line','arrow','double','rectangle','ellipse','triangle','tick','cross']){const b=buttons.get(k);shapeSelect.add(new Option(b.textContent,k));b.hidden=true;}shapeSelect.onchange=()=>{if(shapeSelect.value){tool=shapeSelect.value;render();}};toolRow.append(shapeSelect);
 const hi=document.createElement('select');hi.setAttribute('aria-label','Highlighter colour');hi.innerHTML=window.MWAnnotationUI.options();hi.onchange=()=>{highlightColour=hi.value;tool='highlighter';render();};buttons.get('highlighter').after(hi);
-const ts=document.createElement('select');ts.setAttribute('aria-label','Text size');for(const n of [20,30,40,54])ts.add(new Option('Text '+n,String(n)));ts.value='30';ts.onchange=()=>{textSize=Number(ts.value);tool='text';render();};toolRow.append(ts);for(const [key,label] of [['bold','B'],['italic','I'],['underline','U']]){const b=document.createElement('button');b.type='button';b.textContent=label;b.title=key;b.setAttribute('aria-pressed','false');b.onclick=()=>{const value=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(value));if(key==='bold')bold=value;if(key==='italic')italic=value;if(key==='underline')underline=value;};toolRow.append(b);}
-const mathPicker=$('ccTakeKind');mathPicker.add(new Option('Maths objects',''));for(const [kind,label] of kinds){mathPicker.add(new Option(label,kind));}mathPicker.add(new Option('Move object','move'));mathPicker.add(new Option('Remove object','remove'));for(const k of ['move','add','remove'])buttons.get(k).hidden=true;mathPicker.onchange=e=>{const v=e.target.value;if(v==='move'||v==='remove')tool=v;else if(v){objectKind=v;tool='add';}else return;render();};
+const ts=document.createElement('select');ts.setAttribute('aria-label','Text size');for(const n of [20,30,40,54])ts.add(new Option('Text '+n,String(n)));ts.value='30';ts.onchange=()=>{textSize=Number(ts.value);tool='text';render();};toolRow.append(ts);
+const mathPicker=document.createElement('select');
+mathPicker.id='ccTakeKind';
+mathPicker.className='mw-math-objects';
+mathPicker.setAttribute('aria-label','Math Objects');
+mathPicker.innerHTML=annotation.mathOptions();
+mathPicker.add(new Option('Remove object','remove'));
+buttons.get('move').title='Select and drag a math object';
+buttons.get('move').after(mathPicker);
+for(const k of ['add','remove'])buttons.get(k).hidden=true;
+mathPicker.onchange=()=>{
+ if(mathPicker.value==='remove')tool='remove';
+ else if(mathPicker.value){objectKind=mathPicker.value;tool='add';}
+ render();
+};
 $('ccTakeColor').oninput=e=>color=e.target.value;
 $('ccTakeWidth').oninput=e=>thickness=Number(e.target.value)||5;
 const overlay=document.createElement('canvas');overlay.id='ccTakeOverlay';overlay.width=1000;overlay.height=600;
@@ -73,7 +86,7 @@ function render(){
  for(const [key,b] of buttons){b.setAttribute('aria-pressed',String(tool===key));b.disabled=!ready}
  overlay.style.pointerEvents=ready&&tool!=='off'?'auto':'none';
  shapeSelect.value=shapeTools.has(tool)?tool:'';hi.disabled=shapeSelect.disabled=ts.disabled=!ready;overlay.style.cursor=window.MWAnnotationUI.cursor(tool==='erase'||tool==='remove'?'eraser':tool,highlightColour);
- mathPicker.value=tool==='add'?objectKind:tool==='move'||tool==='remove'?tool:'';mathPicker.disabled=!ready;
+ mathPicker.value='';mathPicker.dataset.active=String(tool==='add'||tool==='remove');mathPicker.disabled=!ready;
  $('ccTakeColor').disabled=!ready;
  $('ccTakeWidth').disabled=!ready;
  pupilView.classList.toggle('ccTakeoverLocked',enabledOnPupil);
@@ -108,14 +121,7 @@ function sendInk(event){
  send({type:'takeoverInk',id:activeId,questionId:activeQuestion,clientId:uid(),event});
 }
 function hitObject(point){
- const objects=existingObjects();
- let best=null,dist=55;
- for(const o of objects){
-  const size=o.kind==='numberLine'?110:o.kind==='hundred'?80:o.kind==='ten'?65:40;
-  const d=Math.hypot(point.x-o.x,point.y-o.y);
-  if(d<Math.max(35,size)&&d<dist){best=o;dist=d}
- }
- return best;
+ return existingObjects().reverse().find(item=>annotation.contains(annotation.mathBounds(item),point.x,point.y));
 }
 function nearStroke(point){
  const record=window.ccAnnotationStateForPupil?.(state.selected);
@@ -158,14 +164,14 @@ function pointerDown(e){
   const item=hitObject(pos);
   if(!item){setMessage('Tap directly on an object to '+(tool==='move'?'move':'remove')+' it.');return}
   if(!beginGesture())return;if(tool==='remove'){sendInk({op:'math',action:'remove',id:item.id,page,at:tNow()});returnControl();return}
-  pointer={id:e.pointerId,mode:'move',item,page,pt:pos,moved:false};
+  pointer={id:e.pointerId,mode:'move',item,page,pt:item,dx:pos.x-item.x,dy:pos.y-item.y,moved:false};
  }else if(tool==='add'){
   if(beginGesture()){sendInk({op:'math',action:'add',id:uid(),kind:objectKind,x:pos.x,y:pos.y,page,at:tNow()});returnControl();}return;
  }else if(tool==='pen'||tool==='highlighter'||shapeTools.has(tool)){
   if(!beginGesture())return;pointer={id:e.pointerId,mode:tool,page,origin:pos,pts:[[pos.x,pos.y]]};
  }else if(tool==='text'){
   const text=window.prompt('Type a short note directly onto this pupil’s working (up to 80 characters):','');
-  if(text?.trim()&&beginGesture()){sendInk({op:'text',text:text.trim().slice(0,80),x:pos.x,y:pos.y,size:textSize,bold,italic,underline,color,page,at:tNow()});returnControl();}
+  if(text?.trim()&&beginGesture()){sendInk({op:'text',text:text.trim().slice(0,80),x:pos.x,y:pos.y,size:textSize,color,page,at:tNow()});returnControl();}
   return;
  }else if(tool==='erase'){
   const index=nearStroke(pos);
@@ -182,8 +188,9 @@ function pointerMove(e){
  e.preventDefault();
  const pos=xy(e);
  if(pointer.mode==='move'){
-  pointer.pt=pos;pointer.moved=true;
-  preview({op:'math',action:'move',id:pointer.item.id,x:pos.x,y:pos.y,page:pointer.page,at:tNow()});
+  pointer.pt={x:Math.max(0,Math.min(1000,pos.x-pointer.dx)),y:Math.max(0,Math.min(600,pos.y-pointer.dy))};
+  pointer.moved=true;
+  preview({op:'math',action:'move',id:pointer.item.id,...pointer.pt,page:pointer.page,at:tNow()});
  }else{
   if(shapeTools.has(pointer.mode))pointer.pts=shapePoints(pointer.mode,pointer.origin,pos);
   else if(pointer.pts.length<350){const prior=pointer.pts.at(-1);if(Math.hypot(pos.x-prior[0],pos.y-prior[1])>3)pointer.pts.push([pos.x,pos.y]);}

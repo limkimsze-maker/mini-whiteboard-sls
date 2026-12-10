@@ -43,7 +43,7 @@ if(new URLSearchParams(location.search).get('mode')==='projector')return;
 const $=id=>document.getElementById(id);
 const canvas=$('studentCanvas'), bar=$('penTool')?.closest('.boardbar'), student=$('studentActivity');
 if(!canvas||!bar||!student)return;
-let mode='pen',drawing=null,txtPoint=null,gridOn=false,expanded=false,shapeKind='line',textSize=30,bold=false,italic=false,underline=false,movingText=null;
+let mode='pen',drawing=null,txtPoint=null,gridOn=false,expanded=false,shapeKind='line',textSize=30,movingText=null;
 const css=document.createElement('style');
 css.textContent=[
  '#studentView .boardbar{position:relative;gap:7px;align-items:center;padding:9px}',
@@ -261,7 +261,7 @@ insert.onclick=()=>{
  const text=typeInput.value.trim();
  if(!txtPoint||!state.question){hideTextBox();return}
  if(!text){typeInput.focus();return}
- const e={op:'text',id:'txt-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),text:text.slice(0,80),x:txtPoint.x,y:Math.max(20,Math.min(594,txtPoint.y)),size:textSize,bold,italic,underline,color:state.inkColor,at:eventTime()};
+ const e={op:'text',id:'txt-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),text:text.slice(0,80),x:txtPoint.x,y:Math.max(20,Math.min(594,txtPoint.y)),size:textSize,color:state.inkColor,at:eventTime()};
  hideTextBox();addInk(e);changeMode('pen');
 };
 cancel.onclick=hideTextBox;
@@ -295,7 +295,7 @@ document.head.append(cursorStyle);
 refreshToolCursor();
 highlightPicker.addEventListener('change',refreshToolCursor);
 
-window.mwPupilRichTools={shape(kind){if(line.disabled||rect.disabled)return;line.click();shapeKind=kind;refreshToolCursor();},textSize(n){textSize=n;type.click()},format(key,value){if(key==='bold')bold=value;if(key==='italic')italic=value;if(key==='underline')underline=value;},moveText(){if(type.disabled)return;type.click();changeMode('moveText');},mode(){return mode},shapeKind(){return shapeKind},exitHighlighter};
+window.mwPupilRichTools={shape(kind){if(line.disabled||rect.disabled)return;line.click();shapeKind=kind;refreshToolCursor();},textSize(n){textSize=n;type.click()},moveText(){if(type.disabled)return;type.click();changeMode('moveText');},mode(){return mode},shapeKind(){return shapeKind},exitHighlighter};
 })();
 
 

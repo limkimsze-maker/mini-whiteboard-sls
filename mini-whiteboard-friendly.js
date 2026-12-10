@@ -127,24 +127,6 @@ if(document.body.classList.contains('mw-teacher')){
  copy(document.querySelector('.mw-projector-launch-help'),'Launching opens the projector. Move it to your extended display.');
  copy(document.querySelector('.mw-question-selection>div>small:first-child'),'Selected:');
  copy(document.querySelector('#mwLessonCard .cardhead h2'),'Questions');
- // Group existing controls on both teaching surfaces without duplicating handlers or changing their IDs.
-}
-for(const prefix of ['mwSolution','mwProjected']){
- const bar=$(prefix+'Select')?.closest('.mw-mirror-tools');
- if(!bar||bar.dataset.ramsGrouped)continue;
- const groups=[
-  ['Drawing tools',['Select','Pen','Eraser','Text','Shape']],
-  ['Text formatting',['TextSize','Bold','Italic','Underline']],
-  ['Ink colour and width',['Colour','Width']],
-  ['Undo, redo and clear',['Undo','Redo','Clear']]
- ];
- bar.dataset.ramsGrouped='true';
- for(const [name,suffixes] of groups){
-  const group=document.createElement('div');group.className='mw-rams-tool-group';group.setAttribute('role','group');group.setAttribute('aria-label',name);
-  for(const suffix of suffixes){const node=$(prefix+suffix);if(node)group.append(node.parentElement===bar?node:node.closest('label')||node);}
-  if(group.childNodes.length)bar.append(group);
- }
- copy($(prefix+'Select'),'Move');copy($(prefix+'Text'),'Text');
 }
 if(document.body.classList.contains('mw-pupil')){
  copy(document.querySelector('#joinBox .mw-welcome-copy'),'Learn together. Show your thinking.');
