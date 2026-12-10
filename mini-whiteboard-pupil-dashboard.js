@@ -57,19 +57,19 @@ body.mw-five-step-teacher #mwStepPanel1 #mwInspect .mw-pupil-focus-header button
 .mw-focus-rail{display:flex;flex-direction:column;gap:5px;min-width:0;border:1px solid #d2e1ea;border-radius:8px;padding:5px;background:#f5f9fc}
 .mw-focus-rail .mw-rail-label{font-size:10px;font-weight:800;color:#52697c;margin:2px 0}
 .mw-focus-rail #ccTeacherPages,.mw-focus-rail #ccTeacherTakeover,.mw-focus-rail #ccTeacherAnnotation{padding:0!important;margin:0!important;background:transparent!important;border:0!important;border-radius:0!important}
-.mw-focus-rail #ccTeacherPages{display:flex!important;flex-wrap:nowrap;gap:2px!important}.mw-focus-rail #ccTeacherPages strong{display:none!important}
+.mw-focus-rail #ccTeacherPages{display:flex!important;flex-direction:column;flex-wrap:nowrap;gap:2px!important}.mw-focus-rail #ccTeacherPages strong{display:none!important}
 .mw-focus-rail #ccTeacherPages button{min-width:0!important;flex:1;min-height:28px!important;padding:3px!important;font-size:9px!important}
 .mw-focus-rail #ccTeacherTakeover h3,.mw-focus-rail #ccTeacherTakeover p,.mw-focus-rail #ccTeacherAnnotation h3,.mw-focus-rail #ccTeacherAnnotation small{display:none!important}
 .mw-focus-rail #ccTakeStatus,.mw-focus-rail #ccAnnNotice{font-size:9px!important;padding:3px!important;line-height:1.25!important;max-height:43px;overflow:auto}
-.mw-focus-rail #ccTakeTools,.mw-focus-rail #ccAnnTools,.mw-focus-rail .cc-ann-actions,.mw-focus-rail .cc-take-row{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px!important;padding:0!important;margin:3px 0!important}
+.mw-focus-rail #ccTakeTools,.mw-focus-rail #ccAnnTools,.mw-focus-rail .cc-ann-actions,.mw-focus-rail .cc-take-row{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:3px!important;padding:0!important;margin:3px 0!important}
 .mw-focus-rail button[data-mw-icon]{font-size:0!important;min-width:0!important;width:100%!important;min-height:31px!important;max-height:33px!important;padding:1px!important;display:grid!important;place-items:center;border-radius:6px!important}
 .mw-focus-rail button[data-mw-icon]:before{content:attr(data-mw-icon);font-size:18px;font-weight:700;line-height:1}
-.mw-focus-rail #ccTakeTools,.mw-focus-rail #ccAnnTools{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.mw-focus-rail #ccTakeTools,.mw-focus-rail #ccAnnTools{grid-template-columns:minmax(0,1fr)!important}
 .mw-focus-rail select{grid-column:1/-1;min-height:26px!important;font-size:10px!important;padding:2px!important;width:100%!important}
 .mw-focus-rail label{font-size:10px!important;align-self:center;display:flex;align-items:center;flex-wrap:wrap}
 .mw-focus-rail input[type=color]{width:100%!important;height:25px!important;padding:1px!important}
 .mw-focus-rail input[type=range]{width:100%!important;min-width:0!important;margin:0!important}
-.mw-focus-rail #ccAnnColor,.mw-focus-rail #ccAnnSize{max-width:44px}
+.mw-focus-rail #ccAnnColor,.mw-focus-rail #ccAnnSize{max-width:100%}.mw-focus-rail{max-height:65dvh;overflow-y:auto;overflow-x:hidden}.mw-focus-rail :is(#ccTakeTools,#ccAnnTools,.cc-ann-actions,.cc-take-row){overflow:visible!important;white-space:normal!important;grid-template-columns:minmax(0,1fr)!important}.mw-focus-rail button[hidden]{display:none!important}.mw-focus-rail button:not([data-mw-icon]){min-width:0!important;width:100%!important;font-size:11px!important;padding:3px!important;white-space:normal!important}.mw-focus-rail select{max-width:100%!important}
 .mw-focus-rail .cc-take-advanced{margin:0!important;padding:0!important;border:0!important}.mw-focus-rail .cc-take-advanced summary{font-size:10px;padding:3px;cursor:pointer}
 .mw-focus-board{min-width:0;display:flex;flex-direction:column;gap:4px;background:white;min-height:0}
 .mw-focus-board .boardBox{margin:0!important;background:white}
@@ -97,7 +97,7 @@ if(content&&board){
  rail.append(el('span','Sheet section','mw-rail-label'));move('ccTeacherPages');
  rail.append(el('span','Live annotation','mw-rail-label'));move('ccTeacherTakeover');
  const advanced=content.querySelector('.cc-take-advanced');if(advanced){advanced.open=true;advanced.querySelector('summary').textContent='Draft / undo';rail.append(advanced);}
- surface.append(board,details);
+ const projectFocused=btn('Project pupil’s work',()=>api.project(state.selected));projectFocused.id='mwProjectFocusedPupil';surface.append(projectFocused,board,details);
  for(const n of old)if(n!==board&&!rail.contains(n)&&n!==workspace)details.append(n);
  if(side)for(const n of [...side.children])details.append(n);
  const book=$('ccBookPanel');if(book)details.append(book);
@@ -105,7 +105,7 @@ if(content&&board){
  const fitWork=()=>{if(pane.dataset.pupilFocus!=='true'||!pane.clientHeight)return;const h=Math.max(230,Math.floor(pane.clientHeight-(focusHeader?.offsetHeight||38)-26));inspect.style.setProperty('--mw-focus-h',h+'px');};
  if(window.ResizeObserver){const ro=new ResizeObserver(fitWork);ro.observe(pane);if(focusHeader)ro.observe(focusHeader);}new MutationObserver(fitWork).observe(pane,{attributes:true,attributeFilter:['data-pupil-focus']});window.addEventListener('resize',fitWork);fitWork();
  // Add accessible icons using the original buttons (hover/focus descriptions retain full labels).
- const icons={off:'◎',move:'✥',add:'⊕',remove:'⊖',pen:'✎',text:'T',erase:'⌫',line:'╱',arrow:'↗',rectangle:'□',ellipse:'○',triangle:'△',none:'◎',eraseTeacher:'⌫',maskPupil:'⌦',restorePupil:'↶'};
+ const icons={off:'◎',move:'✥',add:'⊕',remove:'⊖',pen:'✎',highlighter:'▰',text:'T',erase:'⌫',line:'╱',arrow:'↗',rectangle:'□',ellipse:'○',triangle:'△',none:'◎',eraseTeacher:'⌫',maskPupil:'⌦',restorePupil:'↶'};
  const icon=(b,glyph)=>{if(!b||!glyph)return;const label=b.textContent.trim();b.dataset.mwIcon=glyph;b.title=label;b.setAttribute('aria-label',label);};
  rail.querySelectorAll('[data-tool],[data-ann-tool]').forEach(b=>icon(b,icons[b.dataset.tool||b.dataset.annTool]));
  for(const [id,glyph] of Object.entries({ccAnnUndoDraft:'↶',ccAnnClearDraft:'×',ccAnnUndoSent:'↩',ccAnnSend:'➤'}))icon($(id),glyph);
@@ -115,7 +115,7 @@ const counters=el('div');counters.id='mwStatusCounters';dashboard.append(counter
 const head=el('div');head.id='mwStatusHead';const title=el('h2','Pupils');const status=el('small','');head.append(title,status);
 const clear=btn('All pupils',()=>{filter='all';refresh();});head.append(clear);
 const log=btn('Status log',()=>{drawLog();logDialog.showModal();});head.append(log);
-const selection=el('div');selection.id='mwStatusSelection';const selectedName=el('strong','');const open=btn('Open work',()=>api.open(state.selected));const message=btn('✉ Message',()=>openChat(state.selected));selection.append(selectedName,open,message);head.append(selection);dashboard.append(head);
+const selection=el('div');selection.id='mwStatusSelection';const selectedName=el('strong','');const open=btn('Open work',()=>api.open(state.selected));const message=btn('✉ Message',()=>openChat(state.selected));const projectSelected=btn('Project',()=>api.project(state.selected));selection.append(selectedName,open,projectSelected,message);head.append(selection);dashboard.append(head);
 const grid=el('div');grid.id='mwStatusGrid';grid.setAttribute('aria-label','Pupil squares');dashboard.append(grid);
 const categories=[['correct','Correct'],['wrong','Wrong'],['understands','Understand'],['help','Need help'],['unsure','Don’t understand']];const answerGroup=el('div',undefined,'mw-status-counter-group'),confidenceGroup=el('div',undefined,'mw-status-counter-group');answerGroup.append(el('span','ANSWER RESULTS','mw-status-group-label'));confidenceGroup.append(el('span','PUPIL CONFIDENCE','mw-status-group-label'));counters.append(answerGroup,confidenceGroup);
 const counterButtons=new Map();let filter='all',priorQ='',signature='',session='',sessionRoom='',last=new Map(),demoLog=[],records=[];
@@ -153,7 +153,7 @@ function refresh(){
  track(pupils);
  const unread=new Set([...$('pupilGrid').querySelectorAll('button.cc-newreply')].map(b=>b.dataset.ccPupil));
  const selected=state.pupils.get(state.selected);if(selected){const answer=$('mwFocusName')?.parentElement?.querySelector('.mw-pupil-signal:not(#mwFocusConfidence)');if(answer){answer.textContent=selected.correct===true?'✓ Correct':selected.correct===false?'✕ Wrong':'No answer yet';answer.dataset.mwSignal=selected.correct===true?'green':selected.correct===false?'red':'neutral';}const confidence=flags(selected);focusConfidence.textContent=confidence.includes('help')?'! Need help':confidence.includes('unsure')?'? Don’t understand':confidence.includes('understands')?'✓ Understands':'No confidence signal';focusConfidence.dataset.mwSignal=confidence.includes('help')?'red':confidence.includes('unsure')?'orange':confidence.includes('understands')?'green':'neutral';}for(const [k,{b,count,label}] of counterButtons){const n=pupils.filter(p=>flags(p).includes(k)).length;count.textContent=n;b.setAttribute('aria-label',label+': '+n+' pupils. Click to filter');b.setAttribute('aria-pressed',String(filter===k));}
- const list=pupils.filter(p=>filter==='all'||flags(p).includes(filter));title.textContent='Pupils · '+pupils.length+'/45';status.textContent=filter==='all'?'Click to select · Double-click to open':labels([filter])+': '+list.length+' pupil'+(list.length===1?'':'s');clear.disabled=filter==='all';selectedName.textContent=selected?.name||'Select a pupil';open.disabled=message.disabled=!selected;
+ const list=pupils.filter(p=>filter==='all'||flags(p).includes(filter));title.textContent='Pupils · '+pupils.length+'/45';status.textContent=filter==='all'?'Click to select · Double-click to open':labels([filter])+': '+list.length+' pupil'+(list.length===1?'':'s');clear.disabled=filter==='all';selectedName.textContent=selected?.name||'Select a pupil';open.disabled=message.disabled=!selected;projectSelected.disabled=!selected||!state.question;const focusedProject=$('mwProjectFocusedPupil');if(focusedProject)focusedProject.disabled=!selected||!state.question;
  const next=JSON.stringify([filter,state.selected,list.map(p=>[p.id,p.name,flags(p),p.confidence,p.online,unread.has(p.id)])]);if(next===signature)return;signature=next;
  // Reuse tile nodes so changing live statuses never disrupts a double-click.
  const old=new Map([...grid.querySelectorAll('[data-pupil-id]')].map(b=>[b.dataset.pupilId,b]));
