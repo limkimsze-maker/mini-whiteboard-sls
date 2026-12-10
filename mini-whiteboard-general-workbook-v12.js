@@ -91,7 +91,7 @@ const isHighlight=e=>e?.op==='stroke'&&String(e.color).toLowerCase()==='#fff100'
 function drawInk(ctx,e){
  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
  ctx.strokeStyle=color(e.color);ctx.fillStyle=ctx.strokeStyle;
- if(isHighlight(e)){ctx.globalAlpha=.38;ctx.globalCompositeOperation='multiply';}
+ if(isHighlight(e)){ctx.globalAlpha=.55;ctx.globalCompositeOperation='multiply';}
  if(e.op==='text'){
   const x=clamp(e.x,0,980),y=clamp(e.y,20,594);
   ctx.font=(e.italic?'italic ':'')+(e.bold?'bold ':'')+clamp(e.size,14,64)+'px system-ui,Arial,sans-serif';ctx.textBaseline='alphabetic';
