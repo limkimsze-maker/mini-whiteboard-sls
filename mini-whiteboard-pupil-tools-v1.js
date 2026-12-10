@@ -159,16 +159,24 @@ function eventTime(){return Math.max(0,Date.now()-(state.question?.startedAt||Da
 function shapeEvent(first,last){
  const x=Math.max(0,Math.min(1000,first.x)),y=Math.max(0,Math.min(600,first.y));
  const X=Math.max(0,Math.min(1000,last.x)),Y=Math.max(0,Math.min(600,last.y));
+ const kind=shapeKind,dx=X-x,dy=Y-y,length=Math.hypot(dx,dy);
+ const left=Math.min(x,X),right=Math.max(x,X),top=Math.min(y,Y),bottom=Math.max(y,Y);
+ const midX=(left+right)/2,midY=(top+bottom)/2;
+ const angle=Math.atan2(dy,dx),head=Math.min(32,length*.26);
+ const wing=(a,b,t)=>[a-head*Math.cos(t),b-head*Math.sin(t)];
  let pts;
- const kind=shapeKind,dx=X-x,dy=Y-y,angle=Math.atan2(dy,dx),head=Math.min(50,Math.max(12,Math.hypot(dx,dy)*.23)),wing=(a,b,t)=>[a-head*Math.cos(t),b-head*Math.sin(t)];
- if(kind==='rectangle')pts=[[x,y],[X,y],[X,Y],[x,Y],[x,y]];
- else if(kind==='oval')pts=Array.from({length:41},(_,i)=>[(x+X)/2+dx/2*Math.cos(i*Math.PI/20),(y+Y)/2+dy/2*Math.sin(i*Math.PI/20)]);
- else if(kind==='triangle')pts=[[(x+X)/2,y],[X,Y],[x,Y],[(x+X)/2,y]];
- else if(kind==='tick')pts=[[x,y+dy*.5],[x+dx*.36,Y],[X,y]];
- else if(kind==='cross')pts=[[x,y],[X,Y],[(x+X)/2,(y+Y)/2],[X,y],[x,Y]];
- else if(kind==='arrow'||kind==='double') {pts=[[x,y],[X,Y],wing(X,Y,angle-.5),[X,Y],wing(X,Y,angle+.5),[X,Y]];if(kind==='double')pts.push([x,y],wing(x,y,angle+Math.PI-.5),[x,y],wing(x,y,angle+Math.PI+.5));}
- else pts=[[x,y],[X,Y]];
+ if(kind==='rectangle')pts=[[left,top],[right,top],[right,bottom],[left,bottom],[left,top]];
+ else if(kind==='oval')pts=Array.from({length:65},(_,i)=>[midX+(right-left)/2*Math.cos(i*Math.PI/32),midY+(bottom-top)/2*Math.sin(i*Math.PI/32)]);
+ else if(kind==='triangle')pts=[[midX,top],[right,bottom],[left,bottom],[midX,top]];
+ else if(kind==='tick')pts=[[left,top+(bottom-top)*.55],[left+(right-left)*.35,bottom],[right,top]];
+ else if(kind==='cross')pts=[[left,top],[right,bottom],[midX,midY],[right,top],[midX,midY],[left,bottom]];
+ else if(kind==='arrow'||kind==='double'){
+  const a=[x,y],b=[X,Y],endLeft=wing(X,Y,angle-.55),endRight=wing(X,Y,angle+.55);
+  pts=kind==='double'?[wing(x,y,angle+Math.PI-.55),a,wing(x,y,angle+Math.PI+.55),a,b,endLeft,b,endRight]:[a,b,endLeft,b,endRight];
+ }else pts=[[x,y],[X,Y]];
  pts=pts.map(([a,b])=>[Math.max(0,Math.min(1000,a)),Math.max(0,Math.min(600,b))]);
+ // Keep the existing live protocol's two shape tool values. They identify
+ // straight-segment geometry (including sampled ovals), not freehand ink.
  return{op:'stroke',pts,tool:kind==='line'?'line':'rectangle',color:state.inkColor,width:state.inkWidth,at:eventTime()};
 }
 function preview(){
