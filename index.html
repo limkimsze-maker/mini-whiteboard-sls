@@ -187,7 +187,7 @@ function myAnswer(){if(!state.question)return'';return state.question.type==='bl
 $('submitAnswer').onclick=()=>{const v=myAnswer();if(!v){toast('Choose or type your answer first.');return;}if(state.mode==='live')send({type:'answer',questionId:state.myQuestionId,value:v});else{$('answerFeedback').textContent='Thank you for trying! This demo does not mark against a live teacher answer key.';$('studentStatus').textContent='Attempt submitted';}toast('Answer submitted. Your effort matters.');};
 const ink=$('studentCanvas');let stroke=null,drawStart=Date.now();function normalized(ev){if(window.mwContinuousSheet){const p=window.mwContinuousSheet.point(ev);return [p.x,p.y];}const r=ink.getBoundingClientRect();return [Math.max(0,Math.min(1000,(ev.clientX-r.left)/r.width*1000)),Math.max(0,Math.min(600,(ev.clientY-r.top)/r.height*600))];}
 function addInk(event){state.myEvents.push(event);drawCommands(ink,state.myEvents);if(state.mode==='live')send({type:'ink',questionId:state.myQuestionId,event});else send({type:'ink',id:state.studentId,event});}
-ink.addEventListener('pointerdown',e=>{if(!state.question)return;ink.setPointerCapture(e.pointerId);drawStart=Date.now();stroke={op:'stroke',pts:[normalized(e)],color:state.eraser?'#ffffff':state.inkColor,width:state.eraser?28:state.inkWidth,at:Date.now()-state.question.startedAt};});
+ink.addEventListener('pointerdown',e=>{if(!state.question)return;const highlight=window.mwPupilRichTools?.mode()==='highlighter';if(highlight&&($('ccPupilHighlighter')?.disabled||!window.ccWorkbookSelectionEdit?.()))return;ink.setPointerCapture(e.pointerId);drawStart=Date.now();stroke={op:'stroke',pts:[normalized(e)],color:highlight?'#fff100':state.eraser?'#ffffff':state.inkColor.toLowerCase()==='#fff100'?'#fff101':state.inkColor,width:highlight?30:state.eraser?28:state.inkWidth,at:Date.now()-state.question.startedAt};});
 ink.addEventListener('pointermove',e=>{if(!stroke)return;const pt=normalized(e);stroke.pts.push(pt);drawCommands(ink,[...state.myEvents,stroke]);});
 const finishStroke=()=>{if(!stroke)return;const s=stroke;stroke=null;if(s.pts.length>350)s.pts=s.pts.filter((_,i)=>i%Math.ceil(s.pts.length/350)===0).slice(0,350);addInk(s);};ink.addEventListener('pointerup',finishStroke);ink.addEventListener('pointercancel',finishStroke);
 function setTool(erase){state.eraser=erase;$('penTool').classList.toggle('active',!erase);$('eraserTool').classList.toggle('active',erase);}
@@ -291,12 +291,12 @@ if(new URLSearchParams(location.search).get('embedded')==='1'){
 <script defer src="mini-whiteboard-focused-live-annotation-v11.js?v=20261207autoprivate"></script>
 <script defer src="mini-whiteboard-private-feedback-v1.js?v=20261210focuspages"></script>
 <script defer src="mini-whiteboard-formative-maths-v9.js?v=20261207chirp"></script>
-<script defer src="mini-whiteboard-pupil-tools-v1.js?v=20261210shapefix1"></script>
+<script defer src="mini-whiteboard-pupil-tools-v1.js?v=20261210highlight1"></script>
 <script defer src="mini-whiteboard-classroom-ux-v1.js?v=20261203hosted2"></script>
 <script defer src="mini-whiteboard-teacher-control-worker-config-v12.js?v=20261203hosted2"></script>
 <script defer src="mini-whiteboard-pin-classroom-control-v12.js?v=20261210screenid2"></script>
 <script defer src="mini-whiteboard-classroom-controls-control-v12.js?v=20261203hosted2"></script>
-<script defer src="mini-whiteboard-general-workbook-v12.js?v=20261210shapefix1"></script>
+<script defer src="mini-whiteboard-general-workbook-v12.js?v=20261210highlight1"></script>
 <script defer src="mini-whiteboard-private-annotations-v11.js?v=20261210focuspages"></script>
 <script defer src="mini-whiteboard-teacher-take-control-v12.js?v=20261210pupilgrid"></script>
 <script defer src="mini-whiteboard-hosted.js?v=20261210selecttool"></script>
@@ -387,7 +387,7 @@ if(new URLSearchParams(location.search).get('embedded')==='1'){
 </script>
 <script defer src="mini-whiteboard-compact-prepare.js?v=20261210compactprep2"></script>
 <script defer src="mini-whiteboard-pupil-dashboard.js?v=20261210focuspages"></script>
-<script defer src="mini-whiteboard-tablet-pupil.js?v=20261210shapefix1"></script>
+<script defer src="mini-whiteboard-tablet-pupil.js?v=20261210highlight1"></script>
 <script defer src="mini-whiteboard-pupil-selection.js?v=20261210selecttool2"></script>
 <script defer src="mini-whiteboard-screen-guard.js?v=20261210screenid2"></script>
 </body>
