@@ -391,6 +391,24 @@ if(new URLSearchParams(location.search).get('embedded')==='1'){
 <script defer src="mini-whiteboard-tablet-pupil.js?v=20261210highlightcolours"></script>
 <script defer src="mini-whiteboard-pupil-selection.js?v=20261210selecttool2"></script>
 <script defer src="mini-whiteboard-screen-guard.js?v=20261210highlight3"></script>
+<style id="mwReadableTeacherRail">
+body #teacherView #mwInspect .mw-focus-workspace{grid-template-columns:clamp(125px,11vw,155px) minmax(0,1fr)!important}
+body #teacherView #mwInspect .mw-focus-rail button:not([hidden]){font:600 13px/1.25 system-ui,sans-serif!important;white-space:normal!important;height:auto!important;min-height:34px!important;max-height:none!important;padding:4px!important}
+body #teacherView #mwInspect .mw-focus-rail button::before{content:none!important}
+body #teacherView #mwInspect .mw-focus-rail button[hidden]{display:none!important}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+ const rail=document.querySelector('.mw-focus-rail');
+ if(!rail)return;
+ const labels={off:'Inspect',pen:'Pen',highlighter:'Highlighter',erase:'Eraser',text:'Text',move:'Move object',remove:'Remove object',add:'Add object',none:'Inspect',eraseTeacher:'Erase my mark',maskPupil:'Hide pupil stroke',restorePupil:'Restore pupil stroke'};
+ for(const button of rail.querySelectorAll('button[data-tool],button[data-ann-tool]')){
+  const label=labels[button.dataset.tool||button.dataset.annTool];
+  button.removeAttribute('data-mw-icon');
+  if(label){button.textContent=label;button.setAttribute('aria-label',label);}
+ }
+});
+</script>
 </body>
 </html>
 
