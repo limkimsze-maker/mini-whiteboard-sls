@@ -148,7 +148,7 @@ function changeMode(next){
  $('penTool').classList.toggle('active',mode==='pen');
  $('eraserTool').classList.toggle('active',mode==='eraser');
  highlighter.setAttribute('aria-pressed',String(mode==='highlighter'));
- canvas.style.cursor=mode==='text'?'text':'crosshair';
+ refreshToolCursor();
 }
 $('penTool').addEventListener('click',()=>{if(mode==='highlighter'&&drawing){drawing=null;drawCommands(canvas,state.myEvents);}mode='pen';hideTextBox();syncModes()});
 $('eraserTool').addEventListener('click',()=>{if(mode==='highlighter'&&drawing){drawing=null;drawCommands(canvas,state.myEvents);}mode='eraser';hideTextBox();syncModes()});
@@ -156,7 +156,7 @@ for(const b of document.querySelectorAll('#studentView [data-ink]'))b.addEventLi
 function syncModes(){
  for(const e of [line,rect,type])e.classList.remove('cc-tool-on');
  $('penTool').classList.toggle('active',mode==='pen');$('eraserTool').classList.toggle('active',mode==='eraser');highlighter.setAttribute('aria-pressed',String(mode==='highlighter'));
- canvas.style.cursor=mode==='text'?'text':'crosshair';
+ refreshToolCursor();
 }
 line.onclick=()=>{shapeKind='line';changeMode('line');more.open=false};
 rect.onclick=()=>{shapeKind='rectangle';changeMode('rect');more.open=false};
@@ -275,7 +275,24 @@ document.addEventListener('pointerdown',e=>{
  if(!typeBox.hidden&&!typeBox.contains(e.target)&&e.target!==canvas)hideTextBox();
 });
 updateSizes();
-window.mwPupilRichTools={shape(kind){if(line.disabled||rect.disabled)return;line.click();shapeKind=kind;},textSize(n){textSize=n;type.click()},format(key,value){if(key==='bold')bold=value;if(key==='italic')italic=value;if(key==='underline')underline=value;},moveText(){if(type.disabled)return;type.click();changeMode('moveText');},mode(){return mode},shapeKind(){return shapeKind},exitHighlighter};
+
+/* Small illustrated cursors, with the hotspot at the actual drawing tip. */
+const cursorSvg=(body,x,y,fallback='crosshair')=>'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">'+body+'</svg>")')+'" '+x+' '+y+', '+fallback;
+const penCursor=cursorSvg('<g stroke="#334155" stroke-width="1.5" stroke-linejoin="round"><path fill="#ffd67c" d="M3 29l3-9L22 4q3-3 6 0l1 1q3 3 0 6L13 27z"/><path fill="#ff9eb6" d="M21 5l3-3q2-2 5 1l2 2q2 2 0 4l-3 3z"/><path fill="#f8e0bd" d="M3 29l3-9 7 7z"/><path fill="#334155" d="M3 29l1-5 4 4z"/><path d="M9 19L24 4" stroke="#fff3c4"/><circle cx="17" cy="15" r=".7" fill="#334155"/><circle cx="21" cy="11" r=".7" fill="#334155"/></g>',3,29);
+const eraseCursor=cursorSvg('<g stroke="#334155" stroke-width="1.5" stroke-linejoin="round"><path d="M5 21L18 5q3-3 6 0l6 5q2 3 0 5L17 30H5z" fill="#ff9eb6"/><path d="M5 21l8-9 13 11-9 7H5z" fill="#a8d8ff"/><path d="M18 8l5 4" stroke="#fff"/><circle cx="11" cy="24" r=".7" fill="#334155"/><circle cx="15" cy="26" r=".7" fill="#334155"/></g>',5,29);
+const shapeCursor=cursorSvg('<g fill="none" stroke="#426aae" stroke-width="2" stroke-linecap="round"><path d="M5 5v22h22" stroke-dasharray="2 3"/><rect x="7" y="7" width="18" height="15" rx="2" fill="#dbeafe"/><path d="M2 5h6M5 2v6"/></g>',5,5);
+const lineCursor=cursorSvg('<path d="M5 27L27 5" stroke="#334155" stroke-width="3" stroke-linecap="round"/><circle cx="5" cy="27" r="3" fill="#9fcdff" stroke="#334155"/><circle cx="27" cy="5" r="3" fill="#9fcdff" stroke="#334155"/>',5,27);
+function refreshToolCursor(){
+ canvas.dataset.mwCursorMode=mode;
+ canvas.style.setProperty('--mw-tool-cursor',mode==='eraser'?eraseCursor:mode==='highlighter'?cursorSvg('<g stroke="#334155" stroke-width="1.5" stroke-linejoin="round"><path fill="'+highlightPicker.value+'" d="M5 28l1-8L21 4q2-2 4 0l5 5q2 2 0 4L14 29z"/><path fill="#eef2f7" d="M6 20l6-6 9 9-7 6z"/><path fill="'+highlightPicker.value+'" d="M5 28l1-5 6 5z"/><path d="M22 7l5 5" stroke="#fff"/><circle cx="17" cy="18" r=".6"/><circle cx="20" cy="15" r=".6"/></g>',5,28):mode==='line'&&shapeKind==='line'?lineCursor:mode==='line'||mode==='rect'?shapeCursor:mode==='text'?'text':mode==='moveText'?'move':penCursor);
+}
+const cursorStyle=document.createElement('style');
+cursorStyle.textContent='#studentCanvas{cursor:var(--mw-tool-cursor,crosshair)!important} body:has(#mwScrollSheet[aria-pressed="true"]) #studentCanvas{cursor:grab!important} body:has(#ccMathObjects [aria-pressed="true"]) #studentCanvas{cursor:copy!important} body:has(#ccMathMove[aria-pressed="true"]) #studentCanvas{cursor:grab!important} body:has(#mwSelectMarks[aria-pressed="true"]) #studentCanvas{cursor:default!important}';
+document.head.append(cursorStyle);
+refreshToolCursor();
+highlightPicker.addEventListener('change',refreshToolCursor);
+
+window.mwPupilRichTools={shape(kind){if(line.disabled||rect.disabled)return;line.click();shapeKind=kind;refreshToolCursor();},textSize(n){textSize=n;type.click()},format(key,value){if(key==='bold')bold=value;if(key==='italic')italic=value;if(key==='underline')underline=value;},moveText(){if(type.disabled)return;type.click();changeMode('moveText');},mode(){return mode},shapeKind(){return shapeKind},exitHighlighter};
 })();
 
 
