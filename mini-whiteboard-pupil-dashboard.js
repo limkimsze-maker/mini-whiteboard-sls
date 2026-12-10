@@ -53,7 +53,7 @@ body.mw-five-step-teacher #mwStepPanel1 #mwInspect{padding:8px!important;min-hei
 body.mw-five-step-teacher #mwStepPanel1 #mwInspect .mw-pupil-focus-header{margin:0 0 6px!important;gap:7px}
 body.mw-five-step-teacher #mwStepPanel1 #mwInspect .mw-pupil-focus-header h2{font-size:23px!important}
 body.mw-five-step-teacher #mwStepPanel1 #mwInspect .mw-pupil-focus-header button{min-height:34px!important;padding:5px 10px!important;font-size:13px!important}
-.mw-focus-workspace{display:grid;grid-template-columns:108px minmax(0,1fr);gap:8px;align-items:start;min-width:0}
+.mw-focus-workspace{display:grid;grid-template-columns:138px minmax(0,1fr);gap:8px;align-items:start;min-width:0}
 .mw-focus-rail{display:flex;flex-direction:column;gap:5px;min-width:0;border:1px solid #d2e1ea;border-radius:8px;padding:5px;background:#f5f9fc}
 .mw-focus-rail .mw-rail-label{font-size:10px;font-weight:800;color:#52697c;margin:2px 0}
 .mw-focus-rail #ccTeacherPages,.mw-focus-rail #ccTeacherTakeover,.mw-focus-rail #ccTeacherAnnotation{padding:0!important;margin:0!important;background:transparent!important;border:0!important;border-radius:0!important}
@@ -62,14 +62,12 @@ body.mw-five-step-teacher #mwStepPanel1 #mwInspect .mw-pupil-focus-header button
 .mw-focus-rail #ccTeacherTakeover h3,.mw-focus-rail #ccTeacherTakeover p,.mw-focus-rail #ccTeacherAnnotation h3,.mw-focus-rail #ccTeacherAnnotation small{display:none!important}
 .mw-focus-rail #ccTakeStatus,.mw-focus-rail #ccAnnNotice{font-size:9px!important;padding:3px!important;line-height:1.25!important;max-height:43px;overflow:auto}
 .mw-focus-rail #ccTakeTools,.mw-focus-rail #ccAnnTools,.mw-focus-rail .cc-ann-actions,.mw-focus-rail .cc-take-row{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:3px!important;padding:0!important;margin:3px 0!important}
-.mw-focus-rail button[data-mw-icon]{font-size:0!important;min-width:0!important;width:100%!important;min-height:31px!important;max-height:33px!important;padding:1px!important;display:grid!important;place-items:center;border-radius:6px!important}
-.mw-focus-rail button[data-mw-icon]:before{content:attr(data-mw-icon);font-size:18px;font-weight:700;line-height:1}
 .mw-focus-rail #ccTakeTools,.mw-focus-rail #ccAnnTools{grid-template-columns:minmax(0,1fr)!important}
 .mw-focus-rail select{grid-column:1/-1;min-height:26px!important;font-size:10px!important;padding:2px!important;width:100%!important}
 .mw-focus-rail label{font-size:10px!important;align-self:center;display:flex;align-items:center;flex-wrap:wrap}
 .mw-focus-rail input[type=color]{width:100%!important;height:25px!important;padding:1px!important}
 .mw-focus-rail input[type=range]{width:100%!important;min-width:0!important;margin:0!important}
-.mw-focus-rail #ccAnnColor,.mw-focus-rail #ccAnnSize{max-width:100%}.mw-focus-rail{max-height:65dvh;overflow-y:auto;overflow-x:hidden}.mw-focus-rail :is(#ccTakeTools,#ccAnnTools,.cc-ann-actions,.cc-take-row){overflow:visible!important;white-space:normal!important;grid-template-columns:minmax(0,1fr)!important}.mw-focus-rail button[hidden]{display:none!important}.mw-focus-rail button:not([data-mw-icon]){min-width:0!important;width:100%!important;font-size:11px!important;padding:3px!important;white-space:normal!important}.mw-focus-rail select{max-width:100%!important}
+.mw-focus-rail #ccAnnColor,.mw-focus-rail #ccAnnSize{max-width:100%}.mw-focus-rail{max-height:65dvh;overflow-y:auto;overflow-x:hidden}.mw-focus-rail :is(#ccTakeTools,#ccAnnTools,.cc-ann-actions,.cc-take-row){overflow:visible!important;white-space:normal!important;grid-template-columns:minmax(0,1fr)!important}.mw-focus-rail button[hidden]{display:none!important}.mw-focus-rail button{min-width:0!important;width:100%!important;font-size:11px!important;padding:3px!important;white-space:normal!important}.mw-focus-rail select{max-width:100%!important;font-size:12px!important;min-height:34px!important}.mw-focus-rail button:not([hidden]){min-height:34px!important;font-weight:700!important;font-size:12px!important;text-align:center!important;line-height:1.2!important}.mw-focus-rail select option{font-size:14px}
 .mw-focus-rail .cc-take-advanced{margin:0!important;padding:0!important;border:0!important}.mw-focus-rail .cc-take-advanced summary{font-size:10px;padding:3px;cursor:pointer}
 .mw-focus-board{min-width:0;display:flex;flex-direction:column;gap:4px;background:white;min-height:0}
 .mw-focus-board .boardBox{margin:0!important;background:white}
@@ -79,7 +77,7 @@ body.mw-five-step-teacher #mwStepPanel1 #mwInspect .mw-pupil-focus-header button
 body.mw-five-step-teacher #mwStepPanel1 #mwInspect .mw-focus-board .boardBox{width:100%;max-width:100%}
 body.mw-five-step-teacher #mwStepPanel1 #mwInspect #mwSelectedMarking{margin:6px 0!important}
 @media(min-width:880px) and (min-height:540px){body.mw-five-step-teacher #mwStepPanel1 #mwLiveAnswerPane{height:100%;max-height:none}body.mw-five-step-teacher #mwStepPanel1 #mwLiveAnswerPane[data-pupil-focus=true]{overflow:hidden}body.mw-five-step-teacher #mwStepPanel1 #mwInspect{height:100%;overflow:hidden}body.mw-five-step-teacher #mwStepPanel1 #mwInspect .mw-focus-workspace{height:var(--mw-focus-h,420px);align-items:stretch}body.mw-five-step-teacher #mwStepPanel1 #mwInspect .mw-focus-rail{height:100%;overflow:auto;overscroll-behavior:contain}body.mw-five-step-teacher #mwStepPanel1 #mwInspect .mw-focus-board{height:100%;overflow:auto;align-items:center;overscroll-behavior:contain}body.mw-five-step-teacher #mwStepPanel1 #mwInspect .mw-focus-board .boardBox{flex:0 0 auto;width:min(100%,calc((var(--mw-focus-h,420px) - 32px)*5/3))!important}body.mw-five-step-teacher #mwStepPanel1 #mwInspect .mw-focus-tools-details{width:100%;flex:0 0 auto} }
-@media(max-width:879px){#mwStatusCounters{grid-template-columns:1fr}#mwStatusDashboard{min-height:380px!important;height:auto!important}#mwStatusGrid{min-height:250px;max-height:60dvh}#mwStatusCounters button{flex-direction:column;gap:3px;font-size:11px}#mwStatusSelection{margin-left:0}.mw-focus-workspace{grid-template-columns:88px minmax(0,1fr)}body.mw-five-step-teacher #mwStepPanel1 #mwCurrentQuestion{flex-wrap:wrap}}
+@media(max-width:879px){#mwStatusCounters{grid-template-columns:1fr}#mwStatusDashboard{min-height:380px!important;height:auto!important}#mwStatusGrid{min-height:250px;max-height:60dvh}#mwStatusCounters button{flex-direction:column;gap:3px;font-size:11px}#mwStatusSelection{margin-left:0}.mw-focus-workspace{grid-template-columns:120px minmax(0,1fr)}body.mw-five-step-teacher #mwStepPanel1 #mwCurrentQuestion{flex-wrap:wrap}}
 `;document.head.append(css);
 if(!api||!pane)return;
 // Keep less-used classroom actions available in the existing Options dialog.
@@ -96,7 +94,7 @@ if(content&&board){
  const move=(id)=>{const n=$(id);if(n)rail.append(n);};
  rail.append(el('span','Sheet section','mw-rail-label'));move('ccTeacherPages');
  rail.append(el('span','Live annotation','mw-rail-label'));move('ccTeacherTakeover');
- const advanced=content.querySelector('.cc-take-advanced');if(advanced){advanced.open=true;advanced.querySelector('summary').textContent='Draft / undo';rail.append(advanced);}
+ const advanced=content.querySelector('.cc-take-advanced');if(advanced){advanced.open=false;advanced.querySelector('summary').textContent='Private feedback';rail.append(advanced);}
  const projectFocused=btn('Project pupil’s work',()=>api.project(state.selected));projectFocused.id='mwProjectFocusedPupil';surface.append(projectFocused,board,details);
  for(const n of old)if(n!==board&&!rail.contains(n)&&n!==workspace)details.append(n);
  if(side)for(const n of [...side.children])details.append(n);
@@ -105,10 +103,8 @@ if(content&&board){
  const fitWork=()=>{if(pane.dataset.pupilFocus!=='true'||!pane.clientHeight)return;const h=Math.max(230,Math.floor(pane.clientHeight-(focusHeader?.offsetHeight||38)-26));inspect.style.setProperty('--mw-focus-h',h+'px');};
  if(window.ResizeObserver){const ro=new ResizeObserver(fitWork);ro.observe(pane);if(focusHeader)ro.observe(focusHeader);}new MutationObserver(fitWork).observe(pane,{attributes:true,attributeFilter:['data-pupil-focus']});window.addEventListener('resize',fitWork);fitWork();
  // Add accessible icons using the original buttons (hover/focus descriptions retain full labels).
- const icons={off:'◎',move:'✥',add:'⊕',remove:'⊖',pen:'✎',highlighter:'▰',text:'T',erase:'⌫',line:'╱',arrow:'↗',rectangle:'□',ellipse:'○',triangle:'△',none:'◎',eraseTeacher:'⌫',maskPupil:'⌦',restorePupil:'↶'};
- const icon=(b,glyph)=>{if(!b||!glyph)return;const label=b.textContent.trim();b.dataset.mwIcon=glyph;b.title=label;b.setAttribute('aria-label',label);};
- rail.querySelectorAll('[data-tool],[data-ann-tool]').forEach(b=>icon(b,icons[b.dataset.tool||b.dataset.annTool]));
- for(const [id,glyph] of Object.entries({ccAnnUndoDraft:'↶',ccAnnClearDraft:'×',ccAnnUndoSent:'↩',ccAnnSend:'➤'}))icon($(id),glyph);
+ const draftNames={ccAnnUndoDraft:'Undo draft',ccAnnClearDraft:'Clear draft',ccAnnUndoSent:'Undo sent'};for(const [id,name] of Object.entries(draftNames)){const b=$(id);if(b){b.textContent=name;b.title=name;}}
+ rail.querySelectorAll('[data-tool],[data-ann-tool]').forEach(b=>{b.removeAttribute('data-mw-icon');b.title=b.textContent.trim();});
 }
 const dashboard=el('section');dashboard.id='mwStatusDashboard';dashboard.setAttribute('aria-label','Pupil status overview');pane.prepend(dashboard);
 const counters=el('div');counters.id='mwStatusCounters';dashboard.append(counters);
