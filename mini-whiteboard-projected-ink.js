@@ -48,7 +48,7 @@ body.mw-display #projectionStage[data-projected-pupil=true]{display:block!import
 
 const clamp=(v,max)=>Math.max(0,Math.min(max,v));
 const safePage=v=>Math.max(1,Math.min(3,Number(v)||1));
-const defaultTools=()=>({tool:'pen',colour:'#d32036',width:7,textSize:40,bold:false,italic:false,underline:false});
+const defaultTools=()=>({tool:'pen',highlightColour:'#fff100',colour:'#d32036',width:7,textSize:40,bold:false,italic:false,underline:false});
 const toolsList=['select','pen','eraser','highlighter','text','line','arrow','double','rectangle','oval','triangle','tick','cross'];
 function initialPage(message){const pages=(message.events||[]).filter(e=>['stroke','text','math'].includes(e.op)).map(e=>e.page||1);return pages.includes(message.currentPage)?message.currentPage:pages[0]||1;}
 function canvas(label){const c=make('canvas');c.width=W;c.height=H;c.setAttribute('aria-label',label);return c;}
@@ -105,7 +105,7 @@ function renderWork(base,events,page){
 function cleanSnapshot(data){
  if(!Array.isArray(data.actions)||data.actions.length>500)return null;
  const next=data.tools||{},tool=toolsList.includes(next.tool)?next.tool:'pen';
- return {actions:data.actions,page:safePage(data.page),redo:Array.isArray(data.redo)&&data.redo.length<=500?data.redo:[],tools:{tool,colour:/^#[0-9a-f]{6}$/i.test(next.colour||'')?next.colour:'#d32036',width:Math.max(2,Math.min(30,Number(next.width)||7)),textSize:Math.max(20,Math.min(72,Number(next.textSize)||40)),bold:!!next.bold,italic:!!next.italic,underline:!!next.underline}};
+ return {actions:data.actions,page:safePage(data.page),redo:Array.isArray(data.redo)&&data.redo.length<=500?data.redo:[],tools:{tool,highlightColour:window.MWAnnotationUI.isHighlight(next.highlightColour)?next.highlightColour:'#fff100',colour:/^#[0-9a-f]{6}$/i.test(next.colour||'')?next.colour:'#d32036',width:Math.max(2,Math.min(30,Number(next.width)||7)),textSize:Math.max(20,Math.min(72,Number(next.textSize)||40)),bold:!!next.bold,italic:!!next.italic,underline:!!next.underline}};
 }
 function createWorkspace(root,onChange,canEdit){
  const shell=make('div','mw-pupil-workspace'),head=make('div','mw-pupil-workspace-head'),title=make('h2',null,'Pupil’s working'),status=make('p','mw-work-status','Connecting to projector…');status.setAttribute('role','status');
@@ -120,7 +120,8 @@ function createWorkspace(root,onChange,canEdit){
  let actions=[],redo=[],page=1,tools=defaultTools(),msg=null,active=null,raf=0,img=null,destroyed=false,pageChosen=false;
  const toolButtons=new Map(),formatButtons=new Map();
  function change(value){tools={...tools,...value};refresh();}
- for(const [tool,label] of [['select','Select / Move'],['pen','Pen'],['eraser','Eraser'],['highlighter','Highlight'],['text','Text (T)']]){const b=btn(label,()=>change({tool}));b.dataset.tool=tool;toolButtons.set(tool,b);bar.append(b);}
+ for(const [tool,label] of [['select','Select'],['pen','Pen'],['eraser','Eraser'],['highlighter','Highlighter'],['text','Text (T)']]){const b=btn(label,()=>change({tool}));b.dataset.tool=tool;toolButtons.set(tool,b);bar.append(b);}
+ const highlight=make('select');highlight.setAttribute('aria-label','Highlighter colour');highlight.innerHTML=window.MWAnnotationUI.options();highlight.onchange=()=>change({highlightColour:highlight.value,tool:'highlighter'});toolButtons.get('highlighter').after(highlight);
  const shapes=make('select');shapes.setAttribute('aria-label','Shapes');for(const [v,label] of [['','Shapes'],['line','Line'],['arrow','Arrow'],['double','Double arrow'],['rectangle','Rectangle'],['oval','Oval'],['triangle','Triangle'],['tick','Tick'],['cross','Cross']]){const o=make('option',null,label);o.value=v;shapes.append(o);}shapes.onchange=()=>change({tool:shapes.value||'pen'});bar.append(shapes);
  for(const [key,label,desc] of [['bold','B','Bold'],['italic','I','Italic'],['underline','U','Underline']]){const b=btn(label,()=>change({[key]:!tools[key]}));b.setAttribute('aria-label',desc);formatButtons.set(key,b);bar.append(b);}
  const label=(name,node)=>{const l=make('label',null,name);l.append(node);bar.append(l);};
@@ -129,11 +130,11 @@ function createWorkspace(root,onChange,canEdit){
  const width=make('input');width.type='range';width.min=2;width.max=24;width.oninput=()=>change({width:Number(width.value)});label('Width',width);
  const undo=btn('Undo',()=>{if(actions.length&&!active){redo.push(actions.pop());refresh();}});
  const redoButton=btn('Redo',()=>{if(redo.length&&!active){actions.push(redo.pop());refresh();}});
- const clear=btn('Clear annotations',()=>{if(!active&&actions.length)commit({kind:'clear',area:'both',page});});
+ const clear=btn('Clear',()=>{if(!active&&actions.length)commit({kind:'clear',area:'both',page});});
  bar.append(undo,redoButton,clear);
  const pageSelect=make('select');pageSelect.setAttribute('aria-label','Working page');for(let n=1;n<=3;n++){const o=make('option',null,'Page '+n);o.value=n;pageSelect.append(o);}pageSelect.onchange=()=>{if(active)return;pageChosen=true;page=safePage(pageSelect.value);renderBase();refresh();};bar.append(pageSelect);
  function snapshot(){return {actions,page,redo,tools};}
- function controls(){const enabled=canEdit();for(const [tool,b] of toolButtons){b.disabled=!enabled;b.setAttribute('aria-pressed',String(tools.tool===tool));}for(const [key,b] of formatButtons){b.disabled=!enabled;b.setAttribute('aria-pressed',String(tools[key]));}shapes.value=toolButtons.has(tools.tool)?'':tools.tool;colour.value=tools.colour;width.value=String(tools.width);size.value=String(tools.textSize);pageSelect.value=String(page);for(const b of [shapes,colour,width,size,pageSelect])b.disabled=!enabled||!!active;undo.disabled=!enabled||!actions.length||!!active;redoButton.disabled=!enabled||!redo.length||!!active;clear.disabled=!enabled||!actions.length||!!active;for(const layer of [qInk,wInk]){layer.setAttribute('aria-disabled',String(!enabled));layer.style.cursor=tools.tool==='select'?'move':tools.tool==='text'?'text':tools.tool==='eraser'?'cell':'crosshair';}}
+ function controls(){const enabled=canEdit();for(const [tool,b] of toolButtons){b.disabled=!enabled;b.setAttribute('aria-pressed',String(tools.tool===tool));}for(const [key,b] of formatButtons){b.disabled=!enabled;b.setAttribute('aria-pressed',String(tools[key]));}shapes.value=toolButtons.has(tools.tool)?'':tools.tool;highlight.value=tools.highlightColour;highlight.disabled=!enabled||!!active;colour.value=tools.colour;width.value=String(tools.width);size.value=String(tools.textSize);pageSelect.value=String(page);for(const b of [shapes,colour,width,size,pageSelect])b.disabled=!enabled||!!active;undo.disabled=!enabled||!actions.length||!!active;redoButton.disabled=!enabled||!redo.length||!!active;clear.disabled=!enabled||!actions.length||!!active;for(const layer of [qInk,wInk]){layer.setAttribute('aria-disabled',String(!enabled));layer.style.cursor=window.MWAnnotationUI.cursor(tools.tool,tools.highlightColour);}}
  function paintBoth(){paint(qInk,actions,'question',page);paint(wInk,actions,'work',page);controls();}
  function refresh(notify=true){paintBoth();if(notify&&!raf)raf=requestAnimationFrame(()=>{raf=0;if(!destroyed)onChange(snapshot());});}
  function renderBase(){if(!msg)return;questionTitle.textContent='Question '+(msg.question?.number||'');qBase.setAttribute('aria-label','Question: '+(msg.question?.prompt||'Image question'));workingPage.textContent='Working page '+page;answer.textContent=(msg.answerFormat?msg.answerFormat+' · ':'')+(msg.answer||'Not submitted');drawQuestion(qBase,msg.question,img);renderWork(wBase,msg.events||[],page);}
@@ -149,7 +150,7 @@ function createWorkspace(root,onChange,canEdit){
    if(tools.tool==='text'){const value=window.prompt('Type annotation text (up to 100 characters):','');if(value?.trim())commit({...s,kind:'text',id:crypto.randomUUID?.()||String(Date.now()),text:value.trim().slice(0,100),x:Math.min(W-20,p[0]),y:Math.min(H-tools.textSize-6,p[1]),size:tools.textSize,colour:tools.colour,bold:tools.bold,italic:tools.italic,underline:tools.underline});return;}
    let action;
    if(tools.tool==='select'){const ctx=layer.getContext('2d'),hit=visibleActions(actions,area,page).reverse().find(a=>{if(a.kind!=='text')return false;ctx.font=textFont(a);return p[0]>=a.x-10&&p[0]<=a.x+ctx.measureText(a.text).width+12&&p[1]>=a.y-10&&p[1]<=a.y+a.size+12;});if(!hit)return;action={...s,kind:'textMove',target:hit.id,x:hit.x,y:hit.y};active={pointer:e.pointerId,layer,action,dx:p[0]-hit.x,dy:p[1]-hit.y};}
-   else{const kind=['eraser','highlighter'].includes(tools.tool)?tools.tool:'pen';action={...s,kind,colour:tools.colour,width:tools.width,points:[p],...(toolButtons.has(tools.tool)?{}:{shape:tools.tool})};active={pointer:e.pointerId,layer,action};}
+   else{const kind=['eraser','highlighter'].includes(tools.tool)?tools.tool:'pen';action={...s,kind,colour:kind==='highlighter'?tools.highlightColour:tools.colour,width:tools.width,points:[p],...(toolButtons.has(tools.tool)?{}:{shape:tools.tool})};active={pointer:e.pointerId,layer,action};}
    actions.push(action);redo=[];layer.setPointerCapture?.(e.pointerId);refresh();
   });
   layer.addEventListener('pointermove',e=>{if(active?.pointer!==e.pointerId||active.layer!==layer)return;e.preventDefault();const p=point(e,layer),a=active.action;if(a.kind==='textMove'){a.x=clamp(p[0]-active.dx,W-20);a.y=clamp(p[1]-active.dy,H-25);}else if(a.shape)a.points=[a.points[0],p];else if(a.points.length<1500)a.points.push(p);else a.points[a.points.length-1]=p;refresh();});
