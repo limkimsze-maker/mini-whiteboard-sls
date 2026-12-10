@@ -133,13 +133,40 @@ let attendance=null,pendingTarget=undefined,targetAwaiting=false,autoAttempted=f
 const targetSection=el('section',null,'mw-lobby-target');targetSection.id='mwLobbyTargetSection';
 const targetLabel=el('label','Number of pupils participating');targetLabel.htmlFor='mwLobbyTarget';
 const targetInput=el('input');targetInput.id='mwLobbyTarget';targetInput.type='number';targetInput.min='1';targetInput.max='45';targetInput.step='1';targetInput.inputMode='numeric';targetInput.placeholder='1–45';targetInput.setAttribute('aria-describedby','mwLobbyTargetHelp');
-const targetHelp=el('p','Enter a number to start automatically when everyone joins. Leave blank to start manually.');targetHelp.id='mwLobbyTargetHelp';
+const targetHelp=el('p','Before starting, enter the number of pupils for automatic start when everyone joins. You can also start manually.');targetHelp.id='mwLobbyTargetHelp';
 targetSection.append(targetLabel,targetInput,targetHelp);actionBar.after(targetSection);
 function readTarget(){if(targetInput.validity?.badInput)return undefined;if(!targetInput.value.trim())return null;const n=Number(targetInput.value);return Number.isInteger(n)&&n>=1&&n<=45?n:undefined;}
 function isLobby(){return state.mode==='live'&&!!state.room&&!state.question;}
 function setTarget(){const n=readTarget();if(n===undefined){targetInput.reportValidity();return false;}cancelAutoStart();pendingTarget=n;targetAwaiting=true;autoAttempted=false;if(isLobby()&&state.ws?.readyState===1)send({type:'setLobbyTarget',target:n});return true;}
 targetInput.addEventListener('change',()=>{if(isLobby())setTarget();updatePrimary();});
 function startClass(){if(state.mode==='archive')return toast('Leave the saved session first.');if(!setTarget())return;window.MWLessonDisplay.prepareLobby();if(state.mode!=='live'||!state.room)$('createRoom').click();}
+// Attendance reminder before starting a new class with no pupil count.
+function confirmClassSize(){
+ const count=readTarget();
+ if(count===undefined){targetInput.reportValidity();targetInput.focus();return;}
+ if(count!==null){startClass();return;}
+ if(typeof HTMLDialogElement==='undefined'||typeof HTMLDialogElement.prototype.showModal!=='function'){
+  if(window.confirm('No pupil count entered. Start manually? Choose Cancel to enter the number of pupils (1–45).'))startClass();else targetInput.focus();
+  return;
+ }
+ let dialog=$('mwClassSizeReminder');
+ if(dialog?.open)return;
+ if(!dialog){
+  dialog=el('dialog');dialog.id='mwClassSizeReminder';dialog.setAttribute('aria-labelledby','mwClassSizeHeading');dialog.setAttribute('aria-describedby','mwClassSizeHelp');
+  const form=el('form'),heading=el('h2','How many pupils are joining?');heading.id='mwClassSizeHeading';
+  const help=el('p','Enter the number of pupils taking part. The lesson will start automatically 3 seconds after everyone joins.');help.id='mwClassSizeHelp';
+  const label=el('label','Number of pupils (1–45)');label.htmlFor='mwClassSizeCount';
+  const input=el('input');input.id='mwClassSizeCount';input.type='number';input.min='1';input.max='45';input.step='1';input.inputMode='numeric';input.placeholder='e.g. 40';input.required=true;input.autofocus=true;
+  const actions=el('div',null,'mw-class-size-actions');
+  const start=el('button','Start class · Project PIN');start.type='submit';start.className='primary';
+  const manual=button('Start manually instead',()=>{dialog.close();targetInput.value='';startClass();});
+  const cancel=button('Cancel',()=>dialog.close());
+  actions.append(start,manual,cancel);form.append(heading,help,label,input,actions);dialog.append(form);document.body.append(dialog);
+  form.addEventListener('submit',event=>{event.preventDefault();if(!input.reportValidity())return;targetInput.value=input.value;dialog.close();startClass();});
+  const style=el('style');style.textContent='#mwClassSizeReminder{width:min(440px,calc(100% - 32px));max-width:100%;padding:22px;border:1px solid #b9cddd;border-radius:16px;background:white;color:#17324d;box-shadow:0 16px 60px #17324d38}#mwClassSizeReminder::backdrop{background:#102b4566}#mwClassSizeReminder form{display:grid;gap:12px;margin:0}#mwClassSizeReminder h2{font-size:21px;margin:0}#mwClassSizeReminder p{font-size:14px;line-height:1.5;margin:0;color:#456078}#mwClassSizeReminder label{font-weight:700;font-size:14px}#mwClassSizeReminder input{width:100%;min-height:44px;font-size:19px;padding:8px 12px;border:1px solid #9bb6cc;border-radius:8px}#mwClassSizeReminder .mw-class-size-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}#mwClassSizeReminder .mw-class-size-actions button:first-child{grid-column:1/-1}#mwClassSizeReminder button{min-height:42px}';document.head.append(style);
+ }
+ const input=$('mwClassSizeCount');input.value='';dialog.showModal();input.focus();
+}
 function cancelAutoStart(){if(autoTimer!==null)clearTimeout(autoTimer);autoTimer=null;autoCountdownRoom='';autoCountdownTarget=null;}
 function readyToAutoStart(){return !autoAttempted&&!targetAwaiting&&isLobby()&&!!attendance?.target&&attendance.joined>=attendance.target&&readTarget()===attendance.target&&state.ws?.readyState===1&&!$('mwLiveLaunch').disabled;}
 function considerAutoStart(){
@@ -323,7 +350,7 @@ function updatePrimary(){
  const action=currentAction(),connected=state.mode==='demo'||state.mode==='live'&&state.ws?.readyState===1;
  const source={launch:'mwLiveLaunch',teach:'mwFlowExplain',reveal:'mwFlowReveal',next:'mwFlowNext'}[action.key];
  const disabled=action.key==='archive'||!!actionWait||(action.key==='start'?$('createRoom').disabled:action.key==='prepare'?false:action.key==='launch'?!!$('mwLiveLaunch').disabled:!connected||!!(source&&$(source)?.disabled));
- targetSection.hidden=!!state.question||state.mode==='archive'||state.mode==='demo';targetInput.disabled=!!state.room&&!isLobby();considerAutoStart();const targetHint=autoTimer!==null?'Everyone is ready! The lesson starts after 3 seconds.':isLobby()&&attendance?.target&&attendance.joined>=attendance.target&&$('mwLiveLaunch').disabled&&!autoAttempted?'Everyone is ready. Select a ready question to launch the lesson.':'Enter a number to start automatically when everyone joins. Leave blank to start manually.';if(targetHelp.textContent!==targetHint)targetHelp.textContent=targetHint;
+ targetSection.hidden=!!state.question||state.mode==='archive'||state.mode==='demo';targetInput.disabled=!!state.room&&!isLobby();considerAutoStart();const targetHint=autoTimer!==null?'Everyone is ready! The lesson starts after 3 seconds.':isLobby()&&attendance?.target&&attendance.joined>=attendance.target&&$('mwLiveLaunch').disabled&&!autoAttempted?'Everyone is ready. Select a ready question to launch the lesson.':'Before starting, enter the number of pupils for automatic start when everyone joins. You can also start manually.';if(targetHelp.textContent!==targetHint)targetHelp.textContent=targetHint;
  const launchLabel=$('mwLiveLaunch').textContent;const label=actionWait?'Please wait…':action.key==='launch'&&/Connecting|Launching/.test(launchLabel)?launchLabel:action.key==='start'&&window.MWLessonDisplay?.useInlineProjection()?'Start Class':action.key==='launch'&&isLobby()?'Start lesson now':action.label;if(mainAction.textContent!==label)mainAction.textContent=label;
  mainAction.disabled=disabled;mainAction.dataset.action=action.key;
  const hasSelection=!!state.question&&state.pupils.has(state.selected)&&connected;
@@ -343,7 +370,7 @@ function runPrimary(){
  const action=currentAction();if(mainAction.disabled)return;
  if(state.mode==='live'&&['teach','reveal','finish','next'].includes(action.key)){actionWait=action.key;waitTimer=setTimeout(()=>{clearActionWait();updatePrimary();},8000);updatePrimary();}
  switch(action.key){
-  case 'start':startClass();break;
+  case 'start':confirmClassSize();break;
   case 'launch':autoAttempted=true;cancelAutoStart();$('mwLiveLaunch').click();break;
   case 'teach':$('mwFlowExplain').click();break;
   case 'review':openStep(3);break;
